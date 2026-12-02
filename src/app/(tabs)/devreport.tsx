@@ -1,11 +1,15 @@
 // Dev report: built to "Dev report and note for Claude" (docs/design/improvements/project/DevReport.dc.html).
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import * as Updates from 'expo-updates';
+import React, { useEffect, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import { Icon } from '../../components/Icon';
 import { Button, Card, Header, Screen, T } from '../../components/ui';
 import { buildReport, weekSummary } from '../../lib/devlog';
 import { isTabletDevice } from '../../lib/device';
+import { useGeo } from '../../lib/geoStore';
+import { loadTrace, type TraceEntry, traceLines } from '../../lib/locTrace';
+import { typeInfo } from '../../lib/placeTypes';
 import { previousScreen } from '../../lib/screens';
 import { useStore } from '../../lib/store';
 import { isPrivateTask } from '../../lib/sync';
@@ -22,18 +26,37 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Which build and update is running, so it's clear what's on the phone. */
+function buildLine(): string {
+  const update = Updates.isEmbeddedLaunch
+    ? 'the one built in (no update downloaded yet)'
+    : `${Updates.updateId?.slice(0, 8) ?? 'unknown'}${Updates.createdAt ? ` from ${Updates.createdAt.toISOString().slice(0, 10)}` : ''}`;
+  return `Runtime ${Updates.runtimeVersion ?? 'unknown'}, channel ${Updates.channel ?? 'none'}, update ${update}.`;
+}
+
 export default function DevReport() {
   const { state } = useStore();
   const c = useColors();
+  const geo = useGeo();
+  const phone = !isTabletDevice();
   const [includePrivate, setIncludePrivate] = useState(false);
+  const [trace, setTrace] = useState<TraceEntry[]>([]);
+  useEffect(() => {
+    if (phone) loadTrace().then(setTrace).catch(() => {});
+  }, [phone]);
   const now = new Date();
+  const nameOf = (id: string) => {
+    const p = geo.places.find((x) => x.id === id);
+    return !p ? 'a deleted place' : includePrivate ? p.name : typeInfo(p.type).label.toLowerCase();
+  };
+  const recent = phone ? traceLines(trace, nameOf, new Date(now.getTime() - 86400000)).slice(-6) : [];
   const week = weekSummary(state.devLog, now);
   const last = [...(state.devLog ?? [])].reverse().find((e) => e.kind === 'dictation');
   const hide = (t: { title: string; spaceId?: string }) => (!includePrivate && isPrivateTask(t as Task, state.spaces) ? 'private item' : t.title);
   const lastPrivate = last?.kind === 'dictation' && [...last.made, ...last.ticked, ...last.started].some((t) => isPrivateTask(t as Task, state.spaces));
 
   const download = () => {
-    const report = buildReport(state, { includePrivate, now: new Date(), device: isTabletDevice() ? 'tablet' : 'phone' });
+    const report = buildReport(state, { includePrivate, now: new Date(), device: phone ? 'phone' : 'tablet', build: buildLine(), trace: phone ? { entries: trace, nameOf } : undefined });
     Share.share({ title: 'Focus dev report', message: report }).catch(() => {});
   };
 
@@ -79,6 +102,16 @@ export default function DevReport() {
           <T v="body" muted>Nothing yet. Talk it through once and it shows here.</T>
         )}
       </Card>
+
+      {phone ? (
+        <Card>
+          <T v="bodyStrong">Location trace</T>
+          {recent.length ? recent.map((l, i) => <T key={i} v="caption">{l.slice(2)}</T>) : <T v="body" muted>Nothing logged yet. It fills up as you move about.</T>}
+          <T v="caption" muted>Last day shown. The report has 3 days. Kept 14 days, on this phone only.</T>
+        </Card>
+      ) : null}
+
+      <T v="caption" muted>{buildLine()}</T>
 
       <Pressable
         onPress={() => setIncludePrivate(!includePrivate)}

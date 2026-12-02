@@ -237,6 +237,8 @@ test('nothing about her life is in the Fix 2 code: names come from her places', 
     'src/app/(tabs)/grab/[id].tsx',
     'src/app/(tabs)/away/[id].tsx',
     'src/components/PlacesHost.tsx',
+    'src/lib/locTrace.ts',
+    'src/app/(tabs)/devreport.tsx',
     'supabase/functions/focus-places/index.ts',
   ];
   for (const f of files) {

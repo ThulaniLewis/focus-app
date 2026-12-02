@@ -24,6 +24,7 @@ import { applyLive, dueCheck, type LiveNotice, type TravelMode, tripsToday } fro
 import { migrate, STATE_KEY } from './migrate';
 import { CHANNEL, LOUD_CHANNEL, PLACE_WARN_PREFIX, syncNotifications } from './notify';
 import { configured, supabase } from './supabase';
+import { lastHealth, recordTrace, traceActions, traceHealth, traceObservation } from './locTrace';
 
 export const FENCE_TASK = 'focus-places-fence';
 export const UPDATES_TASK = 'focus-places-updates';
@@ -51,7 +52,9 @@ const UPDATE_OPTIONS: Location.LocationTaskOptions = {
 export async function handleObservation(obs: Fix | FenceEvent): Promise<GeoLogEntry[]> {
   let events: GeoLogEntry[] = [];
   let lookUp: { lat: number; lon: number } | null = null;
+  let before: GeoData | null = null;
   const data = await updateGeo((d) => {
+    before = d;
     const r = observe(d, obs);
     events = r.events;
     if (obs.source === 'geofence') return r.data;
@@ -60,6 +63,7 @@ export async function handleObservation(obs: Fix | FenceEvent): Promise<GeoLogEn
     const still = s.still ?? null;
     return still === (r.data.still ?? null) ? r.data : { ...r.data, still };
   });
+  if (before) await recordTrace([traceObservation(before, obs, data, events)]);
   if (events.length) await act(events, data).catch(() => {});
   if (lookUp) await lookForSupermarket(lookUp).catch(() => {});
   await liveCheck(events.some((e) => e.event === 'leave')).catch(() => {});
@@ -160,6 +164,7 @@ async function act(events: GeoLogEntry[], data: GeoData) {
     return r.data;
   });
   for (const n of notices) await show(n, spaceId);
+  await recordTrace(traceActions(after, events, notices, { shopping: items.length, notificationsOk: await notificationsOk(), now }));
   await awayQuestion(events, after, now).catch(() => {});
   // Home again: the home jobs pick up from now, so the nudges are planned afresh.
   if (awayEnded) syncNotifications(await phoneState());
@@ -236,6 +241,23 @@ async function show(n: PlaceNotice, spaceId?: string) {
   });
 }
 
+/**
+ * Will Android actually show a place notification? Notifications allowed, and the Focus channel not
+ * blocked or turned down to silent. For the location trace and the health line.
+ */
+export async function notificationsOk(): Promise<boolean> {
+  try {
+    const p = await Notifications.getPermissionsAsync();
+    if (!p.granted) return false;
+    if (Platform.OS !== 'android') return true;
+    const ch = await Notifications.getNotificationChannelAsync(CHANNEL);
+    // eslint-disable-next-line import/namespace -- AndroidImportance is a real export; the lint resolver misses it (as in notify.ts)
+    return !ch || ch.importance >= Notifications.AndroidImportance.DEFAULT;
+  } catch {
+    return true; // can't tell: don't claim a problem
+  }
+}
+
 /** "Any supermarket": she's stood still somewhere new. One Google look-up; ask only if it's a supermarket and the list has things on it. */
 async function lookForSupermarket(at: { lat: number; lon: number }) {
   const { items, spaceId } = await shoppingNow();
@@ -248,6 +270,7 @@ async function lookForSupermarket(at: { lat: number; lon: number }) {
   const shop = res?.data?.shop;
   if (!shop || typeof shop.name !== 'string') return;
   const n = items.length;
+  await recordTrace([{ at: new Date().toISOString(), src: 'background', did: `Any supermarket: Google says this is ${shop.name}, asked about the list (${n})` }]);
   await show({ kind: 'full-screen', id: `shop-${Date.now()}`, title: `You're at ${shop.name}. Want your shopping list?`, body: `${n} ${n === 1 ? 'thing' : 'things'} on it.`, open: { to: 'shopping' } }, spaceId);
 }
 
@@ -359,6 +382,8 @@ export async function checkNow(): Promise<void> {
   if (!supported) return;
   const geo = await loadGeo();
   if (!geo.places.length) return;
+  const status = await locationStatus();
+  await recordTrace([traceHealth(await lastHealth(), { ...status, notificationsOk: await notificationsOk() }, new Date())]);
   const fg = await Location.getForegroundPermissionsAsync().catch(() => null);
   if (!fg?.granted) return;
   const timeout = new Promise<null>((r) => setTimeout(() => r(null), 15000));

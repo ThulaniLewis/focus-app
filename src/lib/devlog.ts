@@ -1,6 +1,7 @@
 // The dev report: what happened on this device, so Thulani and Claude can see what to keep, fix or
 // switch off. Kept on this device only, never synced. Private items show as "private item" unless
 // she chooses to include them.
+import { type NameOf, type TraceEntry, traceLines } from './locTrace';
 import { isPrivateTask } from './sync';
 import { roomNameOf } from './time';
 import type { Space, State, Task } from './types';
@@ -114,7 +115,21 @@ const stamp = (iso: string) => {
 };
 
 /** The whole report as plain text (Markdown), ready to share into a Focus chat with Claude. */
-export function buildReport(state: State, opts: { includePrivate: boolean; now: Date; device: string }): string {
+/** How many days of the location trace go in the report. */
+export const TRACE_REPORT_DAYS = 3;
+
+export function buildReport(
+  state: State,
+  opts: {
+    includePrivate: boolean;
+    now: Date;
+    device: string;
+    /** Which build and update this is, so it's clear what's installed. */
+    build?: string;
+    /** Phone only: the location trace, and how to name places in it. */
+    trace?: { entries: TraceEntry[]; nameOf: NameOf };
+  },
+): string {
   const { includePrivate, now } = opts;
   const log = state.devLog ?? [];
   const spaces = state.spaces;
@@ -124,6 +139,7 @@ export function buildReport(state: State, opts: { includePrivate: boolean; now: 
     `# Focus dev report`,
     ``,
     `Made ${stamp(now.toISOString())} on the ${opts.device}. ${includePrivate ? 'Private items included.' : 'Private items hidden.'}`,
+    ...(opts.build ? [``, opts.build] : []),
     ``,
     `## This week`,
     `- Dictations: ${s.dictations}`,
@@ -187,7 +203,16 @@ export function buildReport(state: State, opts: { includePrivate: boolean; now: 
   for (const c of calls) {
     if (c.kind !== 'claude') continue;
     const cost = costOf(c.model, c.inputTokens, c.outputTokens);
-    lines.push(`- ${stamp(c.at)} ${c.call}, ${c.model}, ${c.inputTokens} in / ${c.outputTokens} out${cost === null ? '' : `, $${cost.toFixed(4)}`}`);
+    lines.push(`- ${stamp(c.at)} ${c.call}, ${c.model}, ${c.inputTokens} in / ${c.outputTokens} out${cost === null ? '' : `, ${cost.toFixed(4)}`}`);
+  }
+
+  if (opts.trace) {
+    lines.push('', `## Location trace (last ${TRACE_REPORT_DAYS} days, this phone only)`);
+    if (!includePrivate) lines.push('Places show by type. Include private items to see their names.');
+    const since = new Date(now.getTime() - TRACE_REPORT_DAYS * 86400000);
+    const t = traceLines(opts.trace.entries, opts.trace.nameOf, since);
+    if (!t.length) lines.push('Nothing logged yet.');
+    lines.push(...t);
   }
   return lines.join('\n');
 }

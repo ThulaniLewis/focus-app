@@ -210,7 +210,15 @@ export type NoticeOpen =
   | { to: 'work'; placeId: string }
   | { to: 'grab'; listId: string; left?: boolean }
   | { to: 'away'; placeId: string };
-export type PlaceNotice = { kind: 'notify' | 'full-screen'; id: string; title: string; body: string; open: NoticeOpen };
+export type PlaceNotice = {
+  kind: 'notify' | 'full-screen';
+  id: string;
+  title: string;
+  body: string;
+  open: NoticeOpen;
+  /** The arrival or departure it came from, "arrive:<placeId>", for the location trace. */
+  ev?: string;
+};
 
 /** Up to five things, then "and 3 more". */
 export function listLine(items: string[]): string {
@@ -280,6 +288,7 @@ export function placeActions(
     const place = data.places.find((p) => p.id === e.placeId);
     if (!place) continue;
     const at = new Date(e.at);
+    const first = notices.length;
     if (e.event === 'arrive') {
       // Home again: away mode ends, and any grab list for home shows first.
       if (place.type === 'home' && awayNow(away)) away = { ...away!, endedAt: e.at };
@@ -342,6 +351,7 @@ export function placeActions(
         if (leftTasks.length) markLinks(new Set(leftTasks.map((t) => t.id)), 'nudgedAt');
       }
     }
+    for (let i = first; i < notices.length; i++) notices[i] = { ...notices[i], ev: `${e.event}:${e.placeId}` };
   }
   const changed = reminders !== data.reminders || ticks !== data.ticks || links !== data.links || grabLists !== data.grabLists || away !== data.away;
   return { data: changed ? { ...data, reminders, links, ticks, grabLists, away } : data, notices };
