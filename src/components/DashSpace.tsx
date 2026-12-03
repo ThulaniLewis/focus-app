@@ -10,7 +10,8 @@ import { dayKey, fmtTime, isDoneOn, slug } from '../lib/time';
 import { FOOD_GROUPS, type Space, type Task } from '../lib/types';
 import { openInRoom, roomsByFloor } from '../lib/views';
 import { Icon } from './Icon';
-import { DashShell, type DashTab, L, useDash } from './TabletDash';
+import { DashShell, DashSpaceTile, type DashTab, L, useDash } from './TabletDash';
+import { wantsPastel } from '../lib/spaceColors';
 
 function Tile({ title, children, style }: { title?: string; children: React.ReactNode; style?: object }) {
   const D = useDash();
@@ -24,7 +25,7 @@ function Tile({ title, children, style }: { title?: string; children: React.Reac
 
 function GroupLabel({ children }: { children: string }) {
   const D = useDash();
-  return <L size={16} weight="strong" color={D.muted} style={{ letterSpacing: 1, marginTop: 8 }}>{children.toUpperCase()}</L>;
+  return <L size={16} weight="strong" color={D.muted} style={{ marginTop: 8 }}>{children}</L>;
 }
 
 function CheckRow({ task, day, last }: { task: Task; day: string; last?: boolean }) {
@@ -126,12 +127,12 @@ function General({ sp, now }: { sp: Space; now: Date }) {
     <View style={{ flex: 1, flexDirection: 'row', gap: 24 }}>
       {hasDates ? (
         <View style={{ flex: 1, gap: 16 }}>
-          <L size={16} weight="strong" color={D.muted} style={{ letterSpacing: 1 }}>REAL DATES ONLY</L>
+          <L size={16} weight="strong" color={D.muted}>Real dates only</L>
           {v.deadlines.map(({ task, label, reminders }) => (
-            <View key={task.id} style={{ backgroundColor: D.primary, borderRadius: 24, paddingVertical: 20, paddingHorizontal: 24, gap: 4 }}>
-              <L size={18} weight="strong" color={D.onPrimary}>{label}</L>
-              <L size={28} display color={D.onPrimary} lines={2}>{task.title}</L>
-              <L size={18} color={D.onPrimary}>{reminders}</L>
+            <View key={task.id} style={{ borderWidth: 1, borderColor: D.ghost, borderRadius: 24, paddingVertical: 20, paddingHorizontal: 24, gap: 4 }}>
+              <L size={18} weight="strong" color={D.primaryStrong}>{label}</L>
+              <L size={28} display lines={2}>{task.title}</L>
+              <L size={18} color={D.muted}>{reminders}</L>
             </View>
           ))}
           <Tile>
@@ -199,30 +200,16 @@ export function DashSpace({ sp }: { sp: Space }) {
 export function DashSpaces() {
   const D = useDash();
   const { state } = useStore();
-  const shared = state.spaces.filter((sp) => sp.privacy === 'everywhere');
+  const now = useNow(60000);
+  const shared = state.spaces.filter((sp) => wantsPastel(sp));
   return (
     <DashShell active="spaces">
-      <View style={{ flex: 1, paddingTop: 32, paddingHorizontal: 36, paddingBottom: 24, gap: 22 }}>
-        <L size={44} display>Spaces</L>
-        <ScrollView contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
-          {shared.map((sp) => {
-            const open = state.tasks.filter((t) => t.spaceId === sp.id && !t.done).length;
-            return (
-              <Pressable
-                key={sp.id}
-                onPress={() => router.navigate(`/space/${sp.id}`)}
-                accessibilityRole="button"
-                accessibilityLabel={`${sp.name}, ${open} open`}
-                style={{ width: '31%', minHeight: 140, backgroundColor: D.tile, borderWidth: 1, borderColor: D.line, borderRadius: 24, paddingVertical: 22, paddingHorizontal: 26, gap: 8 }}
-              >
-                <Icon name={sp.icon ?? 'folder'} size={30} color={D.primary} />
-                <L size={28} display lines={1}>{sp.name}</L>
-                <L size={20} color={D.muted}>{open ? `${open} open` : 'All clear'}</L>
-              </Pressable>
-            );
-          })}
+      <View style={{ flex: 1, paddingTop: 28, paddingHorizontal: 36, paddingBottom: 24, gap: 18 }}>
+        <L size={36} display>Spaces</L>
+        <ScrollView contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, paddingBottom: 100 }}>
+          {shared.map((sp) => <DashSpaceTile key={sp.id} sp={sp} now={now} />)}
         </ScrollView>
-        <L size={18} color={D.muted}>Money and Just for me stay on your phone.</L>
+        <L size={15} color={D.muted}>Phone only spaces stay on your phone.</L>
       </View>
     </DashShell>
   );

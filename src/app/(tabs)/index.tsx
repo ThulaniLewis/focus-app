@@ -34,7 +34,7 @@ import { useGeo } from '../../lib/geoStore';
 import { whereLine } from '../../lib/geo';
 import { todayModel } from '../../lib/todayModel';
 import { openRoundStop, openStopFlow } from '../../components/Session';
-import { AlertStrip, FocusAvatar, LongLines, MainButton, OutlinePill, PlayButton, ShortLines, Tile, TileLabel } from '../../components/TodayTiles';
+import { AlertStrip, FocusAvatar, FocusBubble, LongLines, MainButton, OutlinePill, PlayButton, ShortLines, Tile, TileLabel } from '../../components/TodayTiles';
 
 /** On the tablet's wall mount (landscape), Today is the Dash. Everywhere else, the dashboard. */
 export default function Today() {
@@ -233,7 +233,7 @@ function TodayDash() {
         </Tile>
       </View>
 
-      {/* Everything else Today had, below the tiles until Stage 2 restyles it. */}
+      {/* Below the tiles: things that come and go (a trip under way, a grab list, Focus asking something). */}
       <LiveTripCards />
       <GrabListCards />
 
@@ -254,10 +254,7 @@ function TodayDash() {
       )}
 
       {savHomeOn(state.settings, today) && (
-        <Card>
-          <T v="bodyStrong">Home with you today</T>
-          <T v="body" muted>House jobs wait for the nap ({state.settings.savNap.start} to {state.settings.savNap.end}) or the evening. Nothing that means going out.</T>
-        </Card>
+        <FocusBubble text={`Home with you today. House jobs wait for the nap (${state.settings.savNap.start} to ${state.settings.savNap.end}) or the evening, and nothing that means going out.`} />
       )}
 
       {featureOn(state.settings, 'sleep') && <SleepCard />}
@@ -276,24 +273,16 @@ function TodayDash() {
         </View>
       )}
 
-      {savAway && (
-        <Card>
-          <T v="bodyStrong">{"A day that's yours"}</T>
-          <T v="body" muted>Have a look at Week for ideas.</T>
-        </Card>
-      )}
+      {savAway && <FocusBubble text="A day that's yours. Have a look at Week for ideas." no={{ label: 'Open Week', onPress: () => router.navigate('/week') }} />}
 
       {evening && wakeTomorrow && (
-        <Card>
-          <T v="label" muted>Tomorrow</T>
-          <T v="heading">Up by {fmtTime(wakeTomorrow.wake)}</T>
-          <T v="body" muted>
-            {wakeTomorrow.because.leaveAt
-              ? `To leave at ${fmtTime(wakeTomorrow.because.leaveAt)} for ${wakeTomorrow.because.task.title} at ${fmtTime(wakeTomorrow.because.at)}.`
-              : `${wakeTomorrow.because.task.title} at ${fmtTime(wakeTomorrow.because.at)}.`}{' '}
-            Allows {state.settings.readyMin} min to get ready.
-          </T>
-        </Card>
+        <FocusBubble
+          text={`Up by ${fmtTime(wakeTomorrow.wake)} tomorrow, ${
+            wakeTomorrow.because.leaveAt
+              ? `to leave at ${fmtTime(wakeTomorrow.because.leaveAt)} for ${wakeTomorrow.because.task.title} at ${fmtTime(wakeTomorrow.because.at)}.`
+              : `for ${wakeTomorrow.because.task.title} at ${fmtTime(wakeTomorrow.because.at)}.`
+          } That allows ${state.settings.readyMin} minutes to get ready.`}
+        />
       )}
     </Screen>
   );

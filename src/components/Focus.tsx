@@ -55,7 +55,7 @@ export function FocusCard({ day, label = 'today' }: { day: string; label?: strin
     <Card tone="soft">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
         <T v="label" color={c.primaryStrong} style={{ flex: 1 }}>
-          {focusName ? `FOCUS: ${focusName.toUpperCase()}${focusName === 'Home' ? ' RESET' : ''}` : `TOP THINGS ${label.toUpperCase()}`}
+          {focusName ? `Focus: ${focusName}${focusName === 'Home' ? ' reset' : ''}` : `Top things ${label.toLowerCase()}`}
         </T>
         <Pressable
           onPress={() => openPlanSheet(state, day, setDayPlan, label)}

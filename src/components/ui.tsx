@@ -39,7 +39,8 @@ export function T({ v = 'body', muted, color, style, ...rest }: TextProps & { v?
   return <Text {...rest} style={[variants[v], { color: color ?? (muted ? c.inkMuted : c.ink) }, style]} />;
 }
 
-export function Screen({ children, clock = true, clockNote }: { children: React.ReactNode; clock?: boolean; clockNote?: ClockNote | null }) {
+/** footer: stays put along the bottom (a screen's one main button), outside the scrolling part. */
+export function Screen({ children, clock = true, clockNote, footer }: { children: React.ReactNode; clock?: boolean; clockNote?: ClockNote | null; footer?: React.ReactNode }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const scroll = useRef<any>(null);
@@ -49,12 +50,13 @@ export function Screen({ children, clock = true, clockNote }: { children: React.
       <ScrollCtx.Provider value={scroll}>
       <ScrollView
         ref={scroll}
-        contentContainerStyle={{ padding: space[5], paddingBottom: space[8] * 3, gap: space[4] }}
+        contentContainerStyle={{ padding: space[5], paddingBottom: footer ? space[6] : space[8] * 3, gap: space[4] }}
         keyboardShouldPersistTaps="handled"
       >
         {children}
       </ScrollView>
       </ScrollCtx.Provider>
+      {footer ? <View style={{ paddingHorizontal: space[5], paddingTop: 10, paddingBottom: space[5], borderTopWidth: 1, borderTopColor: c.line, gap: space[2] }}>{footer}</View> : null}
       <UndoBar />
     </View>
   );
@@ -127,8 +129,9 @@ export function Button({
   style?: ViewStyle;
 }) {
   const c = useColors();
-  const bg = { primary: c.primary, soft: c.primarySoft, quiet: 'transparent', caution: c.cautionSoft, outline: 'transparent' }[kind];
-  const fg = { primary: c.onPrimary, soft: c.primaryStrong, quiet: c.primary, caution: c.cautionInk, outline: c.ink }[kind];
+  // v3: rose is the one main button; everything else is an outlined pill, never a filled block.
+  const bg = { primary: c.primary, soft: 'transparent', quiet: 'transparent', caution: c.cautionSoft, outline: 'transparent' }[kind];
+  const fg = { primary: c.onPrimary, soft: c.ink, quiet: c.primary, caution: c.cautionInk, outline: c.ink }[kind];
   return (
     <Pressable
       accessibilityRole="button"
@@ -140,12 +143,12 @@ export function Button({
           backgroundColor: bg,
           minHeight: small ? 40 : 52,
           paddingHorizontal: small ? space[3] : space[5],
-          borderRadius: small ? radius.pill : radius.sm,
+          borderRadius: radius.pill,
           alignItems: 'center',
           justifyContent: 'center',
           opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
         },
-        kind === 'outline' && { borderWidth: 1, borderColor: c.lineStrong },
+        (kind === 'outline' || kind === 'soft') && { borderWidth: 1, borderColor: c.lineStrong },
         style,
       ]}
     >

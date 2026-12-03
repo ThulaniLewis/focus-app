@@ -100,7 +100,8 @@ type Ctx = {
   updateSpace: (spaceId: string, patch: Partial<Pick<Space, 'name' | 'privacy' | 'color'>>) => void;
   deleteSpace: (spaceId: string) => void;
   moveToSpace: (taskId: string, spaceId: string | undefined) => void;
-  addCheckin: (feeling: string) => void;
+  /** Saves today's check-in: a feeling, the answers, or both (whatever's given is kept). */
+  addCheckin: (feeling?: string, answers?: Record<string, 'yes' | 'no'>) => void;
   removeNote: (noteId: string) => void;
 };
 
@@ -650,12 +651,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       moveToSpace(taskId, spaceId) {
         change('Moved', mapTask(taskId, (t) => ({ ...t, spaceId })));
       },
-      addCheckin(feeling) {
+      addCheckin(feeling, answers) {
         const day = dayKey(new Date());
-        change('Saved', (s) => ({
-          ...s,
-          checkins: [...s.checkins.filter((c) => c.day !== day), { day, feeling, at: nowISO() }].slice(-120),
-        }));
+        change('Saved', (s) => {
+          const was = s.checkins.find((c) => c.day === day);
+          const next = { ...was, day, at: nowISO(), ...(feeling !== undefined ? { feeling } : {}), ...(answers ? { answers: { ...was?.answers, ...answers } } : {}) };
+          return { ...s, checkins: [...s.checkins.filter((c) => c.day !== day), next].slice(-120) };
+        });
       },
       removeNote(noteId) {
         change('Deleted note', (s) => ({ ...s, notes: s.notes.filter((n) => n.id !== noteId) }));

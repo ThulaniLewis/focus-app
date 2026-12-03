@@ -82,18 +82,19 @@ export function ClockBar({ note }: { note?: ClockNote | null }) {
           onPress={() => openRoundStop(dayKey(now))}
           accessibilityLabel={`In the ${roundName}${round.startedAt ? '' : ', paused'}. Tap to stop`}
           style={{
-            backgroundColor: c.nudgeSoft,
-            borderRadius: radius.sm,
+            borderWidth: 1,
+            borderColor: c.lineStrong,
+            borderRadius: radius.pill,
             paddingHorizontal: space[4],
             paddingVertical: space[2],
             flexDirection: 'row',
             justifyContent: 'space-between',
           }}
         >
-          <T v="label" color={c.nudgeInk} numberOfLines={1} style={{ flex: 1 }}>
+          <T v="label" color={c.ink} numberOfLines={1} style={{ flex: 1 }}>
             In the {roundName.toLowerCase()}{round.startedAt ? '' : ' (paused)'} · tap to stop
           </T>
-          <T v="label" color={c.nudgeInk}>{fmtElapsed(elapsedSec(round, now))}</T>
+          <T v="label" color={c.ink}>{fmtElapsed(elapsedSec(round, now))}</T>
         </Pressable>
       )}
 
@@ -102,18 +103,19 @@ export function ClockBar({ note }: { note?: ClockNote | null }) {
           onPress={() => openStopFlow(running.id, dayKey(now))}
           accessibilityLabel={`Working on ${running.title}. Tap to stop`}
           style={{
-            backgroundColor: c.nudgeSoft,
-            borderRadius: radius.sm,
+            borderWidth: 1,
+            borderColor: c.lineStrong,
+            borderRadius: radius.pill,
             paddingHorizontal: space[4],
             paddingVertical: space[2],
             flexDirection: 'row',
             justifyContent: 'space-between',
           }}
         >
-          <T v="label" color={c.nudgeInk} numberOfLines={1} style={{ flex: 1 }}>
+          <T v="label" color={c.ink} numberOfLines={1} style={{ flex: 1 }}>
             Working on: {running.title} · tap to stop
           </T>
-          <T v="label" color={c.nudgeInk}>
+          <T v="label" color={c.ink}>
             {fmtElapsed(elapsedSec(running.timer, now))}
             {running.estimateMin ? ` / ${running.estimateMin} min` : ''}
           </T>

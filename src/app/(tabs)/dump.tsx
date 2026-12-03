@@ -267,7 +267,7 @@ export default function Dump() {
             <View style={{ flexDirection: 'row', gap: space[3], alignItems: 'center' }}>
               <Check on={g.keep} onPress={() => setGrabs((cur) => cur.map((x, j) => (j === gi ? { ...x, keep: !x.keep } : x)))} label={g.title} />
               <View style={{ flex: 1 }}>
-                <T v="label" muted>GRAB LIST</T>
+                <T v="label" muted>Grab list</T>
                 <T v="heading">{g.title}</T>
                 <T v="caption" muted>Stays on this phone.</T>
               </View>
@@ -379,7 +379,7 @@ export default function Dump() {
     <Screen>
       {question ? (
         <>
-          <T v="label" muted>QUICK QUESTION</T>
+          <T v="label" muted>Quick question</T>
           <T v="title">{question}</T>
           <T v="body" muted>Tap the mic and answer, or skip and see what Focus has so far.</T>
         </>

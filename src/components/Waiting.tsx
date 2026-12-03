@@ -17,7 +17,7 @@ export function WaitingCard() {
   const picks = waitPicks(state, now, w);
   return (
     <Card tone="soft" style={{ gap: space[2] }}>
-      <T v="label" color={c.primaryStrong}>WHILE YOU WAIT</T>
+      <T v="label" color={c.primaryStrong}>While you wait</T>
       <T v="bodyStrong">{`${w.title} at ${fmtTime(w.until)}`}</T>
       {picks.length ? (
         <>

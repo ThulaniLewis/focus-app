@@ -36,7 +36,7 @@ export default function GrabScreen() {
 
   const leaving = left === '1' && unticked(g).length > 0;
   const heading = leaving ? leftLine(g) : here && place ? arriveLine(place) : g.title;
-  const kicker = place ? `${g.title.toUpperCase()} · FOR ${place.type === 'home' ? 'HOME' : place.name.toUpperCase()}` : 'GRAB LIST';
+  const kicker = place ? `${g.title} · for ${place.type === 'home' ? 'home' : place.name}` : 'Grab list';
   const notTicked = unticked(g).length;
 
   return (

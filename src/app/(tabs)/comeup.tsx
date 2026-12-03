@@ -156,7 +156,7 @@ function ComeUpBody() {
           <Card tone="soft" style={{ gap: space[2] }}>
             <T v="bodyStrong">Sav's home today</T>
             <T v="body" muted>House jobs only while she naps ({state.settings.savNap.start} to {state.settings.savNap.end}) or after 19:30. Nothing that means going out.</T>
-            <T v="label" muted>A MESSAGE FOR NURSERY</T>
+            <T v="label" muted>A message for nursery</T>
             <Card tone="sunken">
               <T v="body" selectable>{nurseryMessage(state.settings.firstName)}</T>
             </Card>

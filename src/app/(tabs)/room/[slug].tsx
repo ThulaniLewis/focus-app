@@ -57,7 +57,7 @@ function PhoneRoom({ slug }: { slug: string }) {
   const listed = tasksFor(state, todayKey).filter((t) => t.room === slug && !isDoneOn(t, todayKey));
   const here = [...timedToday, ...listed, ...state.tasks.filter((t) => !t.done && !t.at && !t.someday && t.room === slug && !listed.includes(t))];
   const grabHere = state.tasks.filter((t) => !t.done && t.grab?.fromRoom === slug);
-  const kicker = room?.floor === 'up' ? 'UPSTAIRS' : room?.floor === 'down' ? 'DOWNSTAIRS' : undefined;
+  const kicker = room?.floor === 'up' ? 'Upstairs' : room?.floor === 'down' ? 'Downstairs' : undefined;
 
   return (
     <Screen>

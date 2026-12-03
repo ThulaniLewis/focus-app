@@ -117,7 +117,7 @@ export function LinkCheck({
   if (answer && !changing) return <Folded text={answer === 'yes' ? `${title}: linked to ${place.name}.` : `${title}: not linked.`} onUndo={() => onAnswer(null)} />;
   return (
     <Card tone={answer === 'yes' ? 'soft' : 'surface'} style={{ gap: space[2], opacity: answer === 'no' ? 0.5 : 1 }}>
-      <T v="label" muted>{title.toUpperCase()}</T>
+      <T v="label" muted>{title}</T>
       <T v="heading">{`Link this to ${place.name}?`}</T>
       <T v="caption" muted>{answer === 'yes' ? 'Linked. Focus asks about it when you arrive.' : answer === 'no' ? 'Not linked.' : 'Focus will ask when you arrive.'}</T>
       {changing ? (

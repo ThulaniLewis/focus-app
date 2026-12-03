@@ -51,13 +51,13 @@ function KitchenBody() {
         <L size={44} display>Kitchen</L>
         {cook ? (
           <View style={{ backgroundColor: D.tile, borderWidth: 1, borderColor: D.line, borderRadius: 24, padding: 22, gap: 6 }}>
-            <L size={16} weight="strong" color={D.muted} style={{ letterSpacing: 1 }}>ON THE PLAN</L>
+            <L size={16} weight="strong" color={D.muted}>On the plan</L>
             <L size={28} display>{`${fmtTime(cook.at)} ${cook.task.title}`}</L>
             {cook.task.estimateMin ? <L size={18} color={D.muted}>{`About ${cook.task.estimateMin} min`}</L> : null}
           </View>
         ) : null}
         <View style={{ backgroundColor: D.tile, borderWidth: 1, borderColor: D.line, borderRadius: 24, padding: 22, gap: 14 }}>
-          <L size={16} weight="strong" color={D.muted} style={{ letterSpacing: 1 }}>NEW TIMER</L>
+          <L size={16} weight="strong" color={D.muted}>New timer</L>
           <TextInput
             value={label}
             onChangeText={setLabel}
@@ -73,9 +73,9 @@ function KitchenBody() {
                 onPress={() => start(m)}
                 accessibilityRole="button"
                 accessibilityLabel={`Start a ${m} minute timer`}
-                style={{ width: 112, minHeight: 72, borderRadius: 18, backgroundColor: D.primarySoft, alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 112, minHeight: 72, borderRadius: 18, borderWidth: 1, borderColor: D.ghost, alignItems: 'center', justifyContent: 'center' }}
               >
-                <L size={24} weight="strong" color={D.primaryStrong}>{m === 60 ? '1 hour' : `${m} min`}</L>
+                <L size={24} weight="strong">{m === 60 ? '1 hour' : `${m} min`}</L>
               </Pressable>
             ))}
           </View>
@@ -84,7 +84,7 @@ function KitchenBody() {
       </ScrollView>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 14 }}>
-        <L size={16} weight="strong" color={D.muted} style={{ letterSpacing: 1, marginTop: 14 }}>{timers.length ? 'RUNNING' : 'NO TIMERS'}</L>
+        <L size={16} weight="strong" color={D.muted} style={{ marginTop: 14 }}>{timers.length ? 'Running' : 'No timers'}</L>
         {!timers.length ? <L size={22} color={D.muted}>Tap a time to start one. You can have a few going at once.</L> : null}
         {timers.map((t) => {
           const up = t.endsAt <= now.getTime();

@@ -22,7 +22,7 @@ export function GrabListCards() {
         const left = g.items.filter((i) => !i.done && !i.ifFound).length;
         return (
           <Card key={g.id} style={{ gap: space[1] }}>
-            <T v="label" muted>{place ? `FOR ${place.name.toUpperCase()}` : 'GRAB LIST'}</T>
+            <T v="label" muted>{place ? `For ${place.name}` : 'Grab list'}</T>
             <T v="heading">{g.title}</T>
             {g.items.map((it) => (
               <View key={it.id} style={[styles.row, { borderTopColor: c.line }]}>

@@ -13,6 +13,7 @@ import { FEATURES, featureOn, switchFeature, type FeatureId } from '../../lib/fe
 import { LOOKS } from '../../lib/look';
 import { useStore } from '../../lib/store';
 import { findTown } from '../../lib/weather';
+import { canExitToHome, exitToSamsungHome } from '../../lib/samsungHome';
 import { font } from '../../theme';
 
 /** Features that make sense on the shared screen (sleep is phone only). */
@@ -220,6 +221,16 @@ export default function TabletSettings() {
           >
             <L size={20}>Android settings</L>
           </Pressable>
+          {canExitToHome() ? (
+            <Pressable
+              onPress={() => exitToSamsungHome()}
+              accessibilityRole="button"
+              style={{ height: 96, borderRadius: 24, borderWidth: 1, borderColor: D.line, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 24 }}
+            >
+              <Icon name="log-out" size={24} color={D.ink} />
+              <L size={20}>Exit to Samsung home</L>
+            </Pressable>
+          ) : null}
           <View style={{ backgroundColor: D.tile, borderWidth: 1, borderColor: D.line, borderRadius: 24, padding: 24, gap: 16 }}>
             <L size={16} weight="strong" color={D.muted}>Your apps</L>
             <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -229,7 +240,7 @@ export default function TabletSettings() {
                   onPress={() => a.open().catch(() => {})}
                   accessibilityRole="button"
                   accessibilityLabel={`Open ${a.label}`}
-                  style={{ flex: 1, height: 88, borderRadius: 18, backgroundColor: D.sunken, alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                  style={{ flex: 1, height: 88, borderRadius: 18, borderWidth: 1, borderColor: D.line, alignItems: 'center', justifyContent: 'center', gap: 6 }}
                 >
                   <Icon name={a.icon} size={24} color={D.ink} />
                   <L size={16}>{a.label}</L>
@@ -253,8 +264,9 @@ export default function TabletSettings() {
               ))}
             </Group>
           </ScrollView>
-          <View style={{ backgroundColor: D.ink, borderRadius: 18, paddingVertical: 16, paddingHorizontal: 20, marginTop: 16 }}>
-            <L size={16} color={D.bg}>Money, sleep and Just for me stay on your phone</L>
+          <View style={{ borderWidth: 1, borderColor: D.line, borderRadius: 18, paddingVertical: 16, paddingHorizontal: 20, marginTop: 16, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+            <Icon name="lock" size={18} color={D.muted} />
+            <L size={16} color={D.muted}>Money, sleep and Just for me stay on your phone</L>
           </View>
         </View>
       </View>

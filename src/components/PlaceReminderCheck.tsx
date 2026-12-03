@@ -42,7 +42,7 @@ export function PlaceReminderCheck({
   }
   return (
     <Card tone={answer === 'yes' ? 'soft' : 'surface'} style={{ gap: space[2], opacity: answer === 'no' ? 0.5 : 1 }}>
-      <T v="label" muted>A REMINDER FOR A PLACE</T>
+      <T v="label" muted>A reminder for a place</T>
       {editing ? (
         <Field value={r.text} onChangeText={onChange} autoFocus accessibilityLabel="What to remind you" multiline />
       ) : (

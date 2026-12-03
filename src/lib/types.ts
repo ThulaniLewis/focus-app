@@ -159,7 +159,8 @@ export type Settings = {
 export type PunctualityEntry = { key: string; title: string; day: string; planned: string; lateMin: number; at: string };
 
 export type Note = { id: string; text: string; createdAt: string };
-export type Checkin = { day: string; feeling: string; at: string };
+/** The evening check-in: how the day felt, and the answers to Focus's quick questions (by question id). */
+export type Checkin = { day: string; feeling?: string; at: string; answers?: Record<string, 'yes' | 'no'> };
 
 export type State = {
   tasks: Task[];

@@ -11,14 +11,14 @@ Things that live in the native app, so an over-the-air update can't change them.
 
 ## From Stage 0: dusty rose outside the JS
 
-- [ ] **App icon and adaptive icon.** `assets/icon.png`, `adaptive-icon.png`, `android-icon-foreground.png`, `android-icon-monochrome.png` and the SVGs in `docs/design/logo/` are still the teal and amber logo. Needs rose artwork first (from the brand pack), then new PNGs.
-- [ ] **Adaptive icon background.** `app.json` `android.adaptiveIcon.backgroundColor` is `#35676A` (teal). Set it from the tokens to match the new icon.
-- [ ] **Splash screen.** `app.json` `expo-splash-screen` backgrounds are `#F6F4EF` / `#161A1C` (old palette) and `splash-icon.png` / `splash-icon-dark.png` are the teal logo. Use `bg` light `#FBF3F4` and dark `#1C1719`, plus the new icon.
-- [ ] **App background.** `app.json` `backgroundColor` `#F6F4EF` should become `bg` light `#FBF3F4`.
-- [ ] **Notification colour.** `app.json` `expo-notifications` `color` is `#35676A`. Use `primary` light `#9C4F67`.
+- [x] **App icon and adaptive icon.** Redrawn 3 Dec 2026 as the rose sunset (palette D) from the same shapes as `docs/design/logo/focus-icon.svg` (recoloured). The monochrome icon has no colour, so it is unchanged.
+- [x] **Adaptive icon background.** `#F3E3E4` (primarySoft, the sky of the icon).
+- [x] **Splash screen.** Backgrounds `#FAF8F4` / `#1D1C1A` (v3 bg light and dark) and the rose icon.
+- [x] **App background.** `#FAF8F4`.
+- [x] **Notification colour.** `#94566A` (primary).
 
 ## From Stage 1: decided to wait for the Stage 5 build
 
-- [ ] **"Exit to Samsung home"** on the tablet Settings panel. Add `expo-intent-launcher` (`npx expo install expo-intent-launcher`) and launch the HOME intent with Samsung's launcher. See `docs/design/DECISIONS.md`.
+- [x] **"Exit to Samsung home"** on the tablet Settings screen: `expo-intent-launcher` added (Brief 5 Stage 2). `src/lib/samsungHome.ts` checks the native module is there first, so the same JavaScript is safe on older builds (the button just hides).
 
 Changing native config means a new runtime. This build is 0.8.0 (already bumped for Stage A); any further native change before it is built rides along in the same version.

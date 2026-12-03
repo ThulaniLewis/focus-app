@@ -90,7 +90,7 @@ export function PunctualityCards() {
     <>
       {suggestion && (
         <Card tone="soft" style={{ gap: space[2] }}>
-          <T v="label" color={c.primaryStrong}>A TIME THAT FITS</T>
+          <T v="label" color={c.primaryStrong}>A time that fits</T>
           <T v="bodyStrong">{suggestion.t.title}</T>
           <T v="body" muted>{patternLine(state.settings.punctualityLog, keyOf(suggestion.t))}</T>
           <T v="body">{suggestion.s!.line}</T>

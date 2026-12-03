@@ -237,7 +237,7 @@ export function SessionHost() {
         }}
       >
         <View style={{ gap: 4 }}>
-          <T v="label" muted>{cur.round ? 'ROOM ROUND' : (room ?? 'STOPPING').toUpperCase()}</T>
+          <T v="label" muted>{cur.round ? 'Room round' : (room ?? 'Stopping')}</T>
           <T v="heading">{task.title}</T>
           {spent ? <T v="body" muted>You've been at it for {spent}.</T> : null}
         </View>
@@ -453,7 +453,7 @@ export function SessionHost() {
             </View>
             {also.length > 0 && (
               <View style={{ gap: space[1] }}>
-                <T v="label" muted>ALONG THE WAY</T>
+                <T v="label" muted>Along the way</T>
                 {also.map((a, i) => (
                   <Pressable
                     key={a.id}
@@ -469,7 +469,7 @@ export function SessionHost() {
                 ))}
               </View>
             )}
-            {lines.length > 0 && <T v="label" muted>STILL TO DO</T>}
+            {lines.length > 0 && <T v="label" muted>Still to do</T>}
             <ScrollView style={{ maxHeight: 340 }} contentContainerStyle={{ gap: space[2] }}>
               {lines.map((l, i) => (
                 <View key={i} style={{ gap: 2 }}>

@@ -13,7 +13,7 @@ import { showSheet } from './Sheet';
 import { BigButton, L, useDash } from './TabletDash';
 import { withAlpha } from '../theme';
 
-const LABEL = { letterSpacing: 1 };
+const LABEL = {};
 
 function Card({ children, bg: bgIn, border: borderIn, radius = 24, style }: { children: React.ReactNode; bg?: string; border?: string; radius?: number; style?: object }) {
   const D = useDash();
@@ -159,7 +159,7 @@ export function TabletRoom({ room, fromTag }: { room: string; fromTag: boolean }
   if (!known)
     return (
       <View style={{ flex: 1, padding: 36, gap: 20 }}>
-        <L size={18} weight="strong" color={D.muted} style={LABEL}>THIS STICKER SAYS</L>
+        <L size={18} weight="strong" color={D.muted} style={LABEL}>This sticker says</L>
         <L size={64} display>{label}</L>
         <L size={22} color={D.muted}>That isn't one of your rooms yet.</L>
         <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -189,7 +189,7 @@ export function TabletRoom({ room, fromTag }: { room: string; fromTag: boolean }
         <View style={{ width: 430 }}>
           <Card bg={D.nudgeSoft} border="none" radius={28} style={{ flex: 1, gap: 18 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <L size={18} weight="strong" color={D.nudgeInk} style={LABEL}>{round ? `${label.toUpperCase()} ROUND` : label.toUpperCase()}</L>
+              <L size={18} weight="strong" color={D.nudgeInk} style={LABEL}>{round ? `${label} round` : label}</L>
               <View style={{ borderWidth: 1, borderColor: D.nudgeInk, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 12 }}>
                 <L size={15} weight="strong" color={D.nudgeInk}>{fromTag ? `${label} tag` : 'Started here'}</L>
               </View>
@@ -226,7 +226,7 @@ export function TabletRoom({ room, fromTag }: { room: string; fromTag: boolean }
           </View>
           {onIt ? (
             <Card bg={D.primarySoft} border="none">
-              <L size={16} weight="strong" color={D.primaryStrong} style={LABEL}>ON IT NOW</L>
+              <L size={16} weight="strong" color={D.primaryStrong} style={LABEL}>On it now</L>
               <L size={32} display color={D.primaryStrong}>{onIt.task.title}</L>
               {step ? <L size={20} color={D.primaryStrong}>{`First step: ${step}`}</L> : null}
               <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
@@ -258,7 +258,7 @@ export function TabletRoom({ room, fromTag }: { room: string; fromTag: boolean }
   return (
     <View style={{ flex: 1, flexDirection: 'row', gap: 28, paddingVertical: 32, paddingHorizontal: 36 }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 18, paddingBottom: 24 }}>
-        <L size={18} weight="strong" color={D.muted} style={LABEL}>THIS TABLET IS IN THE</L>
+        <L size={18} weight="strong" color={D.muted} style={LABEL}>This tablet is in the</L>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
           <L size={64} display style={{ flex: 1, lineHeight: 70 }} lines={2}>{roomNameOf(state.settings.rooms, room) ?? label}</L>
           <GhostButton label="Change room" icon="repeat" onPress={changeRoom} />
@@ -276,7 +276,7 @@ export function TabletRoom({ room, fromTag }: { room: string; fromTag: boolean }
 
       <ScrollView style={{ width: 400, flexGrow: 0 }} contentContainerStyle={{ gap: 20, paddingBottom: 24 }}>
         <Card bg={D.nudgeSoft} border="none" radius={28}>
-          <L size={18} weight="strong" color={D.nudgeInk} style={LABEL}>ROOM ROUND</L>
+          <L size={18} weight="strong" color={D.nudgeInk} style={LABEL}>Room round</L>
           <L size={40} display color={D.nudgeInk}>{open.length === 1 ? '1 job left' : `${open.length} jobs left`}</L>
           {hard ? (
             <L size={20} color={D.nudgeInk}>This room's been hard to start lately. That's fine. Want a smaller way in?</L>

@@ -31,7 +31,7 @@ export default function SpaceScreen() {
   }
   return (
     <Screen>
-      <Header title={sp.name} kicker={sp.privacy === 'phone' ? 'PHONE ONLY' : undefined} fallback="/spaces" />
+      <Header title={sp.name} kicker={sp.privacy === 'phone' ? 'Phone only' : undefined} fallback="/spaces" />
       {sp.kind === 'home' && <HomeSpace sp={sp} />}
       {sp.kind === 'shopping' && <ShoppingSpace sp={sp} />}
       {sp.kind === 'private' && <PrivateSpace sp={sp} />}

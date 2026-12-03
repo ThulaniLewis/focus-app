@@ -1,18 +1,23 @@
-// The tablet's home screen on the kitchen wall: "Dash", like Android Auto. Dark, a big clock, four
-// big tiles (Now, Leave by, Next, Shopping) and a rail of big buttons, readable from across the room.
+// The tablet's home screen on the kitchen wall, built to Dash D (docs/design/v3/DashD.dc.html): a big
+// clock, weather with high and low, "Day ends", the Now card, Next in order, Focus's bubble and the
+// spaces as pastel tiles, four across. Outlined, never filled; rose only for Start, the mic and the tab.
 // It's a shared screen: nothing from Just for me, Money or sleep ever appears here.
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { featureOn } from '../lib/features';
-import { useWeather, WeatherSlot } from './WeatherCard';
+import { useWeather } from './WeatherCard';
 import { useNow, useStore } from '../lib/store';
 import { isPrivateSpace } from '../lib/sync';
-import { font, withAlpha } from '../theme';
-import { addMin, agendaFor, dayKey, elapsedSec, fmtDuration, fmtElapsed, fmtTime, roomNameOf } from '../lib/time';
-import type { State } from '../lib/types';
+import { font, useColors, type Colors } from '../theme';
+import { addMin, agendaFor, dayKey, elapsedSec, fmtElapsed, fmtTime, roomNameOf } from '../lib/time';
+import type { Space, State } from '../lib/types';
+import { pastelOf, wantsPastel } from '../lib/spaceColors';
+import { spaceLine, todayModel } from '../lib/todayModel';
+import { openIn } from '../lib/views';
+import { FocusBubble } from './TodayTiles';
 import { topPicks } from './Focus';
 import { Icon } from './Icon';
 import { openRoundStop, openStopFlow } from './Session';
@@ -52,7 +57,7 @@ export function Tile({ children, tone = 'plain', onPress, label }: { children: R
     <View
       style={{
         flex: 1,
-        backgroundColor: tone === 'primary' ? D.primary : D.tile,
+        backgroundColor: tone === 'primary' ? D.primary : 'transparent',
         borderWidth: tone === 'primary' ? 0 : 1,
         borderColor: D.line,
         borderRadius: 24,
@@ -80,9 +85,10 @@ export function BigButton({ label, onPress, ghost, onPrimary }: { label: string;
       onPress={onPress}
       accessibilityRole="button"
       style={{
-        minHeight: 64,
-        paddingHorizontal: 30,
-        borderRadius: 18,
+        minHeight: 56,
+        paddingHorizontal: 28,
+        borderRadius: 999,
+        alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: onPrimary ? (ghost ? 'transparent' : D.onPrimary) : ghost ? 'transparent' : D.primary,
         borderWidth: ghost ? 1 : 0,
@@ -102,10 +108,10 @@ function RailButton({ icon, label, active, onPress }: { icon: string; label: str
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!active }}
-      style={{ width: 96, height: 84, borderRadius: 22, backgroundColor: active ? D.primarySoft : 'transparent', alignItems: 'center', justifyContent: 'center', gap: 4 }}
+      style={{ width: 96, minHeight: 72, alignItems: 'center', justifyContent: 'center', gap: 4 }}
     >
-      <Icon name={icon} size={30} color={active ? D.primaryStrong : D.muted} />
-      <L size={16} weight="strong" color={active ? D.primaryStrong : D.muted}>{label}</L>
+      <Icon name={icon} size={28} color={active ? D.primary : D.muted} />
+      <L size={15} weight={active ? 'strong' : undefined} color={active ? D.primary : D.muted}>{label}</L>
     </Pressable>
   );
 }
@@ -114,7 +120,7 @@ export type DashTab = 'today' | 'spaces' | 'home' | 'shop' | 'kitchen' | 'sav' |
 
 /** Samsung's taskbar along the bottom ("Tablet Dash, fixed": kept clear, 72 high). Android reports it as an inset when it's pinned. */
 const TASKBAR_CLEAR = 72;
-const MIC = 80;
+const MIC = 72;
 
 /** How much of the bottom of the screen the Dash keeps clear for the taskbar. */
 export function useBottomClear() {
@@ -131,13 +137,13 @@ export function DashShell({ active, children }: { active: DashTab; children: Rea
   const home = state.spaces.find((s) => s.kind === 'home');
   return (
     <View style={{ flex: 1, backgroundColor: D.bg, flexDirection: 'row' }}>
-      <View style={{ width: 124, backgroundColor: D.rail, borderRightWidth: 1, borderRightColor: D.line, alignItems: 'center', gap: 8, paddingTop: 20, paddingBottom: clear + 12 }}>
-        <RailButton icon="sun" label="Today" active={active === 'today'} onPress={() => router.navigate('/')} />
+      <View style={{ width: 112, backgroundColor: D.rail, borderRightWidth: 1, borderRightColor: D.line, alignItems: 'center', gap: 8, paddingTop: 20, paddingBottom: clear + 12 }}>
+        <RailButton icon="home" label="Today" active={active === 'today'} onPress={() => router.navigate('/')} />
         <RailButton icon="grid" label="Spaces" active={active === 'spaces'} onPress={() => router.navigate('/spaces')} />
-        <RailButton icon="home" label="Home" active={active === 'home'} onPress={() => home && router.navigate(`/space/${home.id}`)} />
+        <RailButton icon="key" label="Home" active={active === 'home'} onPress={() => home && router.navigate(`/space/${home.id}`)} />
         <RailButton icon="shopping-cart" label="Shop" active={active === 'shop'} onPress={() => shopping && router.navigate(`/space/${shopping.id}`)} />
         <RailButton icon="clock" label="Kitchen" active={active === 'kitchen'} onPress={() => router.navigate('/kitchen')} />
-        <RailButton icon="star" label="Sav" active={active === 'sav'} onPress={() => router.navigate('/bedtime')} />
+        <RailButton icon="moon" label="Bedtime" active={active === 'sav'} onPress={() => router.navigate('/bedtime')} />
         <View style={{ flex: 1 }} />
         <RailButton icon="settings" label="Settings" active={active === 'settings'} onPress={() => router.navigate('/tablet-settings')} />
       </View>
@@ -187,6 +193,7 @@ export function dashModel(state: State, now: Date) {
 
 export function TabletDash() {
   const D = useDash();
+  const c = useColors();
   useKeepAwake(); // stays on while the Dash is showing (it lives on the charger)
   const store = useStore();
   const { state, startTimer, toggleDone, waitingNotNow } = store;
@@ -212,13 +219,13 @@ export function TabletDash() {
         <L size={160} display color={D.nightClock}>{fmtTime(now)}</L>
         {f ? (
           <View style={{ flexDirection: 'row', gap: 24 }}>
-            <View style={{ borderWidth: 1, borderColor: D.tile, borderRadius: 24, paddingVertical: 20, paddingHorizontal: 28, gap: 4, minWidth: 300 }}>
-              <L size={16} weight="strong" color={D.nightText}>{m.morningIsToday ? 'THIS MORNING, FIRST THING' : 'TOMORROW, FIRST THING'}</L>
+            <View style={{ borderWidth: 1, borderColor: D.nightText, borderRadius: 24, paddingVertical: 20, paddingHorizontal: 28, gap: 4, minWidth: 300 }}>
+              <L size={16} color={D.nightText}>{m.morningIsToday ? 'This morning, first thing' : 'Tomorrow, first thing'}</L>
               <L size={28} display color={D.nightText}>{`${fmtTime(f.at)} ${f.task.title}`}</L>
             </View>
             {f.leaveAt ? (
-              <View style={{ borderWidth: 1, borderColor: D.tile, borderRadius: 24, paddingVertical: 20, paddingHorizontal: 28, gap: 4, minWidth: 300 }}>
-                <L size={16} weight="strong" color={D.nightText}>LEAVE BY</L>
+              <View style={{ borderWidth: 1, borderColor: D.nightText, borderRadius: 24, paddingVertical: 20, paddingHorizontal: 28, gap: 4, minWidth: 300 }}>
+                <L size={16} color={D.nightText}>Leave by</L>
                 <L size={28} display color={D.nightText}>{fmtTime(f.leaveAt)}</L>
               </View>
             ) : null}
@@ -229,44 +236,118 @@ export function TabletDash() {
     );
   }
 
+  // The tablet is a shared screen: anything from a phone-only space is left out before the model sees it.
+  const sharedState = { ...state, tasks: state.tasks.filter((t) => !isPrivateSpace(t.spaceId, state.spaces)) };
+  const tm = todayModel(sharedState, now);
   const waiting = waitingFor(state, now);
   const waitList = waiting ? waitPicks(state, now, waiting) : [];
   const minsToLeave = m.leave?.leaveAt ? Math.round((m.leave.leaveAt.getTime() - now.getTime()) / 60000) : null;
-  const bar = minsToLeave !== null ? Math.max(0, Math.min(1, minsToLeave / 60)) : 0;
+  const w = weather?.kind === 'ok' ? weather.weather : null;
+  const weatherLine = w ? `${w.temp}°, ${w.summary}` : weather?.kind === 'error' ? 'No weather right now' : null;
+  const spaces = state.spaces.filter((sp) => wantsPastel(sp));
 
   return (
     <DashShell active="today">
-      <View style={{ flex: 1, paddingVertical: 32, paddingHorizontal: 36, gap: 24 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <View style={{ flex: 1, flexDirection: 'row', paddingTop: 28, paddingHorizontal: 36, gap: 32 }}>
+        {/* Left: the clock, the weather, Now and Next. */}
+        <ScrollView style={{ width: 400, flexGrow: 0 }} contentContainerStyle={{ gap: 18, paddingBottom: 24 }}>
           <View>
-            <L size={112} display style={{ lineHeight: 112, letterSpacing: -1 }}>{fmtTime(now)}</L>
-            <L size={24} color={D.muted}>{`${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`}</L>
+            <L size={88} display style={{ lineHeight: 92, letterSpacing: -2 }}>{fmtTime(now)}</L>
+            <L size={18} color={D.muted}>{`${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`}</L>
           </View>
-          {weather ? (
-            <View style={{ flex: 1, marginHorizontal: 24, alignSelf: 'center' }}>
-              <WeatherSlot view={weather} leaveAt={m.leave?.leaveAt} />
-            </View>
-          ) : null}
-          <View style={{ alignItems: 'flex-end', gap: 10 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Pressable
-                onPress={() => router.navigate('/comeup')}
-                accessibilityRole="button"
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: D.ghost, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 }}
-              >
-                <Icon name="alert-circle" size={18} color={D.ink} />
-                <L size={17} weight="strong">Something's come up</L>
-              </Pressable>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: D.ink, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14 }}>
-                <Icon name="users" size={16} color={D.bg} />
-                <L size={15} weight="strong" color={D.bg}>Shared screen</L>
-              </View>
-            </View>
-            {savHomeOn(state.settings, day) ? (
-              <View style={{ backgroundColor: D.primarySoft, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 }}>
-                <L size={17} weight="strong" color={D.primaryStrong}>{`Sav's home today · house jobs in her nap or after 19:30`}</L>
+          <View style={{ gap: 6 }}>
+            {weatherLine ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Icon name={w?.rainFrom ? 'cloud-rain' : 'cloud'} size={22} color={D.muted} />
+                <L size={16} color={D.muted}>{w ? `${weatherLine} · high ${w.high}°, low ${w.low}°` : weatherLine}</L>
               </View>
             ) : null}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Icon name="moon" size={22} color={D.muted} />
+              <L size={16} color={D.muted}>{`Day ends ${state.settings.dayEnd}`}</L>
+            </View>
+            {m.leave?.leaveAt ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Icon name="navigation" size={22} color={D.ink} />
+                <L size={16} weight="strong">{`Leave by ${fmtTime(m.leave.leaveAt)}${minsToLeave !== null && minsToLeave >= 1 && minsToLeave < 90 ? `, in ${minsToLeave} min` : minsToLeave !== null && minsToLeave < 1 ? ', now' : ''} · ${m.leave.task.title}`}</L>
+              </View>
+            ) : null}
+          </View>
+
+          {/* Now */}
+          <View style={{ borderWidth: 1, borderColor: D.line, borderRadius: 24, padding: 22, gap: 10 }}>
+            <L size={14} color={D.muted}>{waiting ? `While you wait · ${waiting.title} ${fmtTime(waiting.until)}` : 'Now'}</L>
+            {m.round ? (
+              <>
+                <L size={30} display lines={2}>{`In the ${(roomName(m.round.room) ?? m.round.room).toLowerCase()}`}</L>
+                <L size={16} color={D.muted}>{fmtElapsed(elapsedSec(m.round, now))}</L>
+                <BigButton label="Stop" onPress={() => openRoundStop(day)} />
+              </>
+            ) : m.running ? (
+              <>
+                <L size={30} display lines={2}>{m.running.title}</L>
+                <L size={16} color={D.muted}>{`${fmtElapsed(elapsedSec(m.running.timer, now))}${m.running.estimateMin ? ` of about ${m.running.estimateMin} min` : ''}`}</L>
+                <BigButton label="Stop" onPress={() => openStopFlow(m.running!.id, day)} />
+              </>
+            ) : waiting ? (
+              <>
+                {waitList.length ? (
+                  waitList.map((t) => (
+                    <Pressable key={t.id} onPress={() => startTimer(t.id)} accessibilityRole="button" accessibilityLabel={`Start ${t.title}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
+                      <Icon name="play-circle" size={26} color={D.primary} />
+                      <L size={20} lines={1} style={{ flex: 1 }}>{t.title}</L>
+                      {t.estimateMin ? <L size={15} color={D.muted}>{`${t.estimateMin} min`}</L> : null}
+                    </Pressable>
+                  ))
+                ) : (
+                  <L size={20} color={D.muted}>Nothing small left. Sit down for a minute.</L>
+                )}
+                <BigButton ghost label="Not now" onPress={() => waitingNotNow(waiting.key)} />
+              </>
+            ) : m.pick && m.pick.task.room && avoidFirst(state.settings, m.pick.task.room, now) && !showPick ? (
+              // Skipped or avoided three days running: a smaller way in first.
+              <>
+                <L size={26} display lines={2}>{`The ${(roomName(m.pick.task.room) ?? m.pick.task.room).toLowerCase()} has been hard to start lately`}</L>
+                <L size={16} color={D.muted}>{"That's fine. Want a smaller way in?"}</L>
+                <BigButton label="A smaller way in" onPress={() => openAvoidSheet(store, m.pick!.task.room!)} />
+                <BigButton ghost label="Show the job" onPress={() => setShowPick(true)} />
+              </>
+            ) : m.pick ? (
+              <>
+                <L size={30} display lines={2}>{m.pick.task.title}</L>
+                <L size={16} color={D.muted}>{[roomName(m.pick.task.room), m.pick.task.estimateMin ? `about ${m.pick.task.estimateMin} minutes` : null].filter(Boolean).join(', ') || ' '}</L>
+                <BigButton label="Start" onPress={() => startTimer(m.pick!.task.id)} />
+                <Pressable onPress={() => toggleDone(m.pick!.task.id, day)} accessibilityRole="button" style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center' }}>
+                  <L size={15} color={D.muted}>Already done</L>
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <L size={30} display>All clear</L>
+                <L size={16} color={D.muted}>Nothing waiting. Tap the mic if something comes up.</L>
+              </>
+            )}
+          </View>
+
+          {/* Next, in order */}
+          <View>
+            <L size={14} color={D.muted} style={{ marginBottom: 4 }}>Next, in order</L>
+            {tm.next.length ? (
+              tm.next.slice(0, 4).map((l, i) => (
+                <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, borderTopWidth: i ? 1 : 0, borderTopColor: D.line }}>
+                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dotInk(l.spaceId, state.spaces, c) }} />
+                  <L size={17} lines={1} style={{ flex: 1 }}>{l.when ? `${l.title}, ${l.when}` : l.title}</L>
+                </View>
+              ))
+            ) : (
+              <L size={17} color={D.muted}>Nothing after this.</L>
+            )}
+          </View>
+        </ScrollView>
+
+        {/* Right: what's going on, Focus's bubble, then every shared space. */}
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 18, paddingBottom: MIC + 32 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10 }}>
             {timers.slice(0, 3).map((t) => {
               const up = t.endsAt <= now.getTime();
               return (
@@ -274,151 +355,69 @@ export function TabletDash() {
                   key={t.id}
                   onPress={() => router.navigate('/kitchen')}
                   accessibilityLabel={`${t.label}, ${timerLeft(t, now.getTime())}. Open timers`}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: up ? D.primary : D.primarySoft, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: up ? D.primary : D.line, backgroundColor: up ? D.primary : 'transparent', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 }}
                 >
-                  <Icon name="clock" size={18} color={up ? D.onPrimary : D.primaryStrong} />
-                  <L size={20} weight="strong" color={up ? D.onPrimary : D.primaryStrong}>{`${t.label}  ${timerLeft(t, now.getTime())}`}</L>
+                  <Icon name="clock" size={18} color={up ? D.onPrimary : D.ink} />
+                  <L size={17} weight="strong" color={up ? D.onPrimary : D.ink}>{`${t.label}  ${timerLeft(t, now.getTime())}`}</L>
                 </Pressable>
               );
             })}
-          </View>
-        </View>
-
-        <View style={{ flex: 1, gap: 24 }}>
-          <View style={{ flex: 1, flexDirection: 'row', gap: 24 }}>
-            {/* NOW */}
-            <Tile>
-              <L size={18} weight="strong" color={D.muted} style={{ letterSpacing: 1 }}>NOW</L>
-              {m.round ? (
-                <>
-                  <L size={38} display lines={2}>{`In the ${(roomName(m.round.room) ?? m.round.room).toLowerCase()}`}</L>
-                  <L size={22} color={D.muted}>{fmtElapsed(elapsedSec(m.round, now))}</L>
-                  <View style={{ flex: 1 }} />
-                  <View style={{ flexDirection: 'row', gap: 12 }}>
-                    <BigButton label="Stop" onPress={() => openRoundStop(day)} />
-                  </View>
-                </>
-              ) : m.running ? (
-                <>
-                  <L size={38} display lines={2}>{m.running.title}</L>
-                  <L size={22} color={D.muted}>{`${fmtElapsed(elapsedSec(m.running.timer, now))}${m.running.estimateMin ? ` of about ${m.running.estimateMin} min` : ''}`}</L>
-                  <View style={{ flex: 1 }} />
-                  <View style={{ flexDirection: 'row', gap: 12 }}>
-                    <BigButton label="Stop" onPress={() => openStopFlow(m.running!.id, day)} />
-                  </View>
-                </>
-              ) : waiting ? (
-                // Waiting mode: before a visitor, an appointment somewhere or a leave-by time.
-                <>
-                  <L size={18} weight="strong" color={D.primary} style={{ letterSpacing: 1 }}>{`WHILE YOU WAIT · ${waiting.title.toUpperCase()} ${fmtTime(waiting.until)}`}</L>
-                  {waitList.length ? (
-                    waitList.map((t) => (
-                      <Pressable key={t.id} onPress={() => startTimer(t.id)} accessibilityRole="button" accessibilityLabel={`Start ${t.title}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
-                        <Icon name="play-circle" size={28} color={D.primary} />
-                        <L size={24} lines={1} style={{ flex: 1 }}>{t.title}</L>
-                        {t.estimateMin ? <L size={18} color={D.muted}>{`${t.estimateMin} min`}</L> : null}
-                      </Pressable>
-                    ))
-                  ) : (
-                    <L size={24} color={D.muted}>Nothing small left. Sit down for a minute.</L>
-                  )}
-                  <View style={{ flex: 1 }} />
-                  <View style={{ flexDirection: 'row', gap: 12 }}>
-                    <BigButton ghost label="Not now" onPress={() => waitingNotNow(waiting.key)} />
-                  </View>
-                </>
-              ) : m.pick && m.pick.task.room && avoidFirst(state.settings, m.pick.task.room, now) && !showPick ? (
-                // Skipped or avoided three days running: a smaller way in first.
-                <>
-                  <L size={34} display lines={2}>{`The ${(roomName(m.pick.task.room) ?? m.pick.task.room).toLowerCase()} has been hard to start lately`}</L>
-                  <L size={22} color={D.muted}>That's fine. Want a smaller way in?</L>
-                  <View style={{ flex: 1 }} />
-                  <View style={{ flexDirection: 'row', gap: 12 }}>
-                    <BigButton label="A smaller way in" onPress={() => openAvoidSheet(store, m.pick!.task.room!)} />
-                    <BigButton ghost label="Show the job" onPress={() => setShowPick(true)} />
-                  </View>
-                </>
-              ) : m.pick ? (
-                <>
-                  <L size={38} display lines={2}>{m.pick.task.title}</L>
-                  <L size={22} color={D.muted}>
-                    {[roomName(m.pick.task.room), m.pick.task.estimateMin ? `about ${m.pick.task.estimateMin} min` : null].filter(Boolean).join(' · ')}
-                  </L>
-                  <View style={{ flex: 1 }} />
-                  <View style={{ flexDirection: 'row', gap: 12 }}>
-                    <BigButton label="Start" onPress={() => startTimer(m.pick!.task.id)} />
-                    <BigButton ghost label="Done" onPress={() => toggleDone(m.pick!.task.id, day)} />
-                  </View>
-                </>
-              ) : (
-                <>
-                  <L size={38} display>All clear</L>
-                  <L size={22} color={D.muted}>Nothing waiting. Tap the mic if something comes up.</L>
-                </>
-              )}
-            </Tile>
-
-            {/* LEAVE BY */}
-            {m.leave?.leaveAt ? (
-              <Tile tone="primary">
-                <L size={18} weight="strong" color={D.onPrimary} style={{ letterSpacing: 1 }}>LEAVE BY</L>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-                  <L size={88} display color={D.onPrimary} style={{ lineHeight: 88 }}>{fmtTime(m.leave.leaveAt)}</L>
-                  <L size={32} display color={D.onPrimary}>{minsToLeave === null || minsToLeave < 1 ? 'Now' : minsToLeave < 90 ? `${minsToLeave} min` : fmtDuration(minsToLeave)}</L>
-                </View>
-                <View style={{ flex: 1 }} />
-                <View style={{ height: 14, borderRadius: 7, backgroundColor: withAlpha(D.onPrimary, 0.2), overflow: 'hidden' }}>
-                  <View style={{ width: `${Math.round(bar * 100)}%`, height: '100%', backgroundColor: D.onPrimary, borderRadius: 7 }} />
-                </View>
-                <L size={20} color={D.onPrimary}>{`${m.leave.task.title} at ${fmtTime(m.leave.at)}.`}</L>
-              </Tile>
-            ) : (
-              <Tile>
-                <L size={18} weight="strong" color={D.muted} style={{ letterSpacing: 1 }}>LEAVE BY</L>
-                <L size={38} display>No more leaving today</L>
-                {m.firstTomorrow?.leaveAt ? <L size={22} color={D.muted}>{`Tomorrow: leave at ${fmtTime(m.firstTomorrow.leaveAt)} for ${m.firstTomorrow.task.title}`}</L> : null}
-              </Tile>
-            )}
-          </View>
-
-          <View style={{ flex: 1, flexDirection: 'row', gap: 24 }}>
-            {/* NEXT */}
-            <Tile>
-              <L size={18} weight="strong" color={D.muted} style={{ letterSpacing: 1 }}>NEXT</L>
-              {m.next ? (
-                <>
-                  <View style={{ flexDirection: 'row', gap: 20, alignItems: 'baseline' }}>
-                    <L size={38} display color={D.primary}>{fmtTime(m.next.at)}</L>
-                    <L size={38} display lines={1} style={{ flex: 1 }}>{m.next.task.title}</L>
-                  </View>
-                  {m.then ? <L size={22} color={D.muted} lines={2}>{`Then ${m.then.task.title} at ${fmtTime(m.then.at)}`}</L> : null}
-                  {m.next.task.grab ? (
-                    <L size={20} weight="strong" color={D.primaryStrong}>{`Grab ${m.next.task.grab.item} from the ${m.next.task.grab.fromRoom.replace(/-/g, ' ')}`}</L>
-                  ) : null}
-                </>
-              ) : (
-                <L size={30} display color={D.muted}>Nothing else fixed today</L>
-              )}
-            </Tile>
-
-            {/* SHOPPING */}
-            <Tile onPress={m.shopping ? () => router.navigate(`/space/${m.shopping!.id}`) : undefined} label="Open the shopping list">
-              <L size={18} weight="strong" color={D.muted} style={{ letterSpacing: 1 }}>SHOPPING</L>
-              <View style={{ flexDirection: 'row', gap: 14, alignItems: 'baseline' }}>
-                <L size={64} display style={{ lineHeight: 64 }}>{String(m.toBuy.length)}</L>
-                <L size={22} color={D.muted}>on the list</L>
+            {savHomeOn(state.settings, day) ? (
+              <View style={{ borderWidth: 1, borderColor: D.line, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 }}>
+                <L size={15}>Home with you today</L>
               </View>
-              <L size={22} lines={2}>
-                {m.toBuy.length
-                  ? `${m.toBuy.slice(0, 3).map((t) => t.title).join(', ')}${m.toBuy.length > 3 ? ` and ${m.toBuy.length - 3} more` : ''}`
-                  : 'Nothing to buy yet'}
-              </L>
-              <View style={{ flex: 1 }} />
-              <L size={18} color={D.muted}>Tap the mic and say "add milk to the list"</L>
-            </Tile>
+            ) : null}
+            <Pressable
+              onPress={() => router.navigate('/comeup')}
+              accessibilityRole="button"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: D.ghost, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 }}
+            >
+              <Icon name="plus" size={16} color={D.ink} />
+              <L size={15}>{"Something's come up"}</L>
+            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 4 }}>
+              <Icon name="users" size={15} color={D.muted} />
+              <L size={14} color={D.muted}>Shared screen</L>
+            </View>
           </View>
-        </View>
+
+          <FocusBubble text={tm.focusLine} />
+
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+            {spaces.map((sp) => <DashSpaceTile key={sp.id} sp={sp} now={now} />)}
+          </View>
+        </ScrollView>
       </View>
     </DashShell>
+  );
+}
+
+const dotInk = (spaceId: string | undefined, spaces: Space[], c: Colors) => {
+  const sp = spaces.find((x) => x.id === spaceId);
+  return sp && wantsPastel(sp) ? pastelOf(sp, c).ink : c.inkMuted;
+};
+
+/** A space on the Dash: the pastel circle, the name and what's next in it. Four across. */
+export function DashSpaceTile({ sp, now }: { sp: Space; now: Date }) {
+  const D = useDash();
+  const c = useColors();
+  const { state } = useStore();
+  const p = pastelOf(sp, c);
+  const line = spaceLine(state, sp.id, now, openIn(state, sp));
+  return (
+    <Pressable
+      onPress={() => router.navigate(`/space/${sp.id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`${sp.name}, ${line}`}
+      style={({ pressed }) => ({ width: '23%', flexGrow: 1, minHeight: 120, borderWidth: 1, borderColor: D.line, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 14, justifyContent: 'space-between', gap: 8, opacity: pressed ? 0.8 : 1 })}
+    >
+      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: p.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={sp.icon ?? 'folder'} size={20} color={p.ink} />
+      </View>
+      <View>
+        <L size={16} weight="strong" lines={1}>{sp.name}</L>
+        <L size={13} color={D.muted} lines={1}>{line}</L>
+      </View>
+    </Pressable>
   );
 }

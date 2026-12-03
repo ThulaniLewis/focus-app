@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "focus",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#F6F4EF",
+    "backgroundColor": "#FAF8F4",
     "ios": {
       "supportsTablet": true
     },
@@ -16,7 +16,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/android-icon-monochrome.png",
-        "backgroundColor": "#35676A"
+        "backgroundColor": "#F3E3E4"
       },
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM",
@@ -47,7 +47,8 @@
           ]
         }
       ],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -59,7 +60,7 @@
       [
         "expo-notifications",
         {
-          "color": "#35676A"
+          "color": "#94566A"
         }
       ],
       [
@@ -84,10 +85,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#F6F4EF",
+          "backgroundColor": "#FAF8F4",
           "dark": {
             "image": "./assets/splash-icon-dark.png",
-            "backgroundColor": "#161A1C"
+            "backgroundColor": "#1D1C1A"
           }
         }
       ],

@@ -67,7 +67,7 @@ export default function PlaceReminders() {
     );
   }
 
-  const kicker = warned ? `STILL TO DO, FOR ${place.name.toUpperCase()}` : here ? `YOU'RE AT ${place.name.toUpperCase()}${arrived ? ` · ${fmtTime(new Date(arrived))}` : ''}` : place.name.toUpperCase();
+  const kicker = warned ? `Still to do, for ${place.name}` : here ? `You're at ${place.name}${arrived ? ` · ${fmtTime(new Date(arrived))}` : ''}` : place.name;
 
   return (
     <Screen clock={false}>
@@ -85,7 +85,7 @@ export default function PlaceReminders() {
             <T v="caption" muted>{t.title}</T>
             <View style={{ flexDirection: 'row', gap: space[2] }}>
               <View style={{ flex: 1 }}>
-                <Button small label="Done" onPress={() => taskDone(t)} />
+                <Button small kind="outline" label="Done" onPress={() => taskDone(t)} />
               </View>
               <View style={{ flex: 1 }}>
                 <Button small kind="soft" label="Not yet" onPress={() => notYet(t)} />
@@ -98,12 +98,12 @@ export default function PlaceReminders() {
         ))}
         {due.map((r) => (
           <Card key={r.id} style={{ gap: space[3] }}>
-            {tasks.length ? <T v="label" muted>ALSO FOR HERE</T> : null}
+            {tasks.length ? <T v="label" muted>Also for here</T> : null}
             <T v="title">{r.text}</T>
             {warned ? (
               <Card tone="nudge">
                 <T v="body" color={c.nudgeInk}>{`If you won't be at ${place.name} before then, phone or message them instead.`}</T>
-                <Button kind="primary" label="Draft a message" onPress={() => draft(r)} />
+                <Button kind="outline" label="Draft a message" onPress={() => draft(r)} />
                 <T v="caption" color={c.nudgeInk}>Focus writes it, you send it.</T>
               </Card>
             ) : null}

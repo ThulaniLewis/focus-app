@@ -21,7 +21,7 @@ export function LiveTripCards() {
     <>
       {recs.map((r) => (
         <Card key={r.key} tone="nudge" style={{ gap: space[1] }}>
-          <T v="label">LIVE TRAFFIC</T>
+          <T v="label">Live traffic</T>
           <T v="bodyStrong">{`Leave for ${r.placeName} at ${fmtTime(new Date(r.leaveAt))}`}</T>
           <T v="caption">{`${r.liveMin ?? '?'} min right now${r.staticMin ? `, usually ${r.staticMin}` : ''}. You'd normally leave at ${fmtTime(new Date(r.usualLeaveAt))}.`}</T>
           {r.moved.map((m) => (

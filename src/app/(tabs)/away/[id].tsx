@@ -63,7 +63,7 @@ export default function AwayScreen() {
   return (
     <Screen clock={false}>
       <View style={{ minHeight: 420, justifyContent: 'center', gap: space[4], paddingVertical: space[6] }}>
-        <T v="label" muted>AWAY · ON THIS PHONE ONLY</T>
+        <T v="label" muted>Away · on this phone only</T>
         <T v="title">{title}</T>
         <T v="body" muted>{body}</T>
         <View style={{ gap: space[2] }}>{buttons}</View>
