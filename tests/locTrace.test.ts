@@ -11,7 +11,7 @@ const HOME: GeoPlace = { id: 'home', name: 'Home', type: 'home', lat: 51.43, lon
 const SHOP: GeoPlace = { id: 'shop', name: 'The corner shop', type: 'food-shop', lat: 51.4354, lon: -0.05, radiusM: 120 };
 const north = (m: number) => ({ lat: HOME.lat + m / 111195, lon: HOME.lon });
 const at = (hm: string) => new Date(`2026-12-02T${hm}:00`);
-const fix = (hm: string, m: number, accuracyM = 30): Fix => ({ at: at(hm), ...north(m), accuracyM, source: 'background' });
+const fix = (hm: string, m: number, accuracyM = 80): Fix => ({ at: at(hm), ...north(m), accuracyM, source: 'background' });
 const AT_HOME: GeoData = { ...EMPTY_GEO, places: [HOME, SHOP], presence: { placeId: 'home', since: at('08:00').toISOString(), pending: null } };
 const OUT: GeoData = { ...AT_HOME, presence: { placeId: null, since: at('09:00').toISOString(), pending: null } };
 

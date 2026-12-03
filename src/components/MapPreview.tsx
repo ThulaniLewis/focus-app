@@ -1,9 +1,10 @@
 // A small map to check a place's pin and circle: OpenStreetMap tiles (free, no key), pin in the middle.
-// With onMove, she can drag the map under the pin to nudge it, like most map apps.
+// With onMove, she can drag the map under the pin to nudge it, like most map apps. With onResize,
+// a handle on the circle's edge drags its size (brief 5 Stage 1).
 import React, { useRef, useState } from 'react';
 import { type GestureResponderEvent, Image, View } from 'react-native';
-import { dragPin, metresPerPx, TILE, tilesFor, zoomFor } from '../lib/mapTiles';
-import { radius, useColors, withAlpha } from '../theme';
+import { circleFromDrag, dragPin, metresPerPx, TILE, tilesFor, zoomFor } from '../lib/mapTiles';
+import { radius, space, useColors, withAlpha } from '../theme';
 import { Icon } from './Icon';
 import { T } from './ui';
 
@@ -17,6 +18,7 @@ export function MapPreview({
   width,
   height = 200,
   onMove,
+  onResize,
 }: {
   lat: number;
   lon: number;
@@ -25,9 +27,14 @@ export function MapPreview({
   height?: number;
   /** Called with the new pin when she lets go after dragging the map. */
   onMove?: (p: { lat: number; lon: number }) => void;
+  /** Called with the new circle, in metres, when she lets go of the handle. */
+  onResize?: (m: number) => void;
 }) {
   const c = useColors();
   const [drag, setDrag] = useState({ dx: 0, dy: 0 });
+  // While the handle is being dragged: the circle as it will be, in metres.
+  const [sizing, setSizing] = useState<number | null>(null);
+  const sizeFrom = useRef<number | null>(null);
   const zoom = zoomFor(lat, radiusM, Math.min(Math.max(width, 1), height));
   const start = useRef<{ x: number; y: number } | null>(null);
   const pageXY = (e: GestureResponderEvent) => ({ x: e.nativeEvent.pageX, y: e.nativeEvent.pageY });
@@ -61,8 +68,33 @@ export function MapPreview({
         },
       }
     : {};
+  const mpp = metresPerPx(lat, zoom);
+  const handle = onResize
+    ? {
+        onStartShouldSetResponder: () => true,
+        onResponderTerminationRequest: () => false,
+        onResponderGrant: (e: GestureResponderEvent) => {
+          sizeFrom.current = e.nativeEvent.pageX;
+          setSizing(radiusM);
+        },
+        onResponderMove: (e: GestureResponderEvent) => {
+          if (sizeFrom.current == null) return;
+          setSizing(circleFromDrag(radiusM, e.nativeEvent.pageX - sizeFrom.current, mpp));
+        },
+        onResponderRelease: (e: GestureResponderEvent) => {
+          const from = sizeFrom.current;
+          sizeFrom.current = null;
+          setSizing(null);
+          if (from != null) onResize(circleFromDrag(radiusM, e.nativeEvent.pageX - from, mpp));
+        },
+        onResponderTerminate: () => {
+          sizeFrom.current = null;
+          setSizing(null);
+        },
+      }
+    : {};
   if (width <= 0) return null;
-  const r = radiusM / metresPerPx(lat, zoom);
+  const r = (sizing ?? radiusM) / mpp;
   // A tile's width spare all round, so dragging doesn't show blank edges.
   const spare = onMove ? TILE : 0;
   const tiles = tilesFor(lat, lon, zoom, width + spare * 2, height + spare * 2);
@@ -91,6 +123,22 @@ export function MapPreview({
           backgroundColor: withAlpha(c.primary, 0.15),
         }}
       />
+      {onResize ? (
+        <View
+          {...handle}
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={`Circle size, ${Math.round(sizing ?? radiusM)} metres. Drag sideways to change it`}
+          style={{ position: 'absolute', left: width / 2 + r - 18, top: height / 2 - 18, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: c.primary, borderWidth: 3, borderColor: c.surface }} />
+        </View>
+      ) : null}
+      {sizing != null ? (
+        <View pointerEvents="none" style={{ position: 'absolute', left: space[2], top: space[2], backgroundColor: withAlpha(c.surface, 0.9), paddingHorizontal: space[2], borderRadius: 6 }}>
+          <T v="bodyStrong">{`${Math.round(sizing)} m`}</T>
+        </View>
+      ) : null}
       <View pointerEvents="none" style={{ position: 'absolute', left: width / 2 - 14, top: height / 2 - 28 }}>
         <Icon name="map-pin" size={28} color={c.primaryStrong} />
       </View>

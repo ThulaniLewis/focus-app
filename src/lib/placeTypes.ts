@@ -18,6 +18,11 @@ export type PlaceTypeInfo = {
   ask?: { question: string; about: string };
   /** Still here in the evening: Focus asks once if she's staying the night (away mode). */
   awayAsk?: boolean;
+  /**
+   * Arriving counts straight away: one geofence enter, or one sharp position inside. For quick visits
+   * (a food shop), where waiting for the change to hold means she's gone before Focus believes it.
+   */
+  quickArrive?: boolean;
 };
 
 /** In the order they're asked for. */
@@ -27,7 +32,8 @@ export const PLACE_TYPES: PlaceTypeInfo[] = [
     id: 'food-shop',
     label: 'Food shop',
     icon: 'shopping-cart',
-    radiusM: 120,
+    radiusM: 200,
+    quickArrive: true,
     behaviours: ['offer-shopping-list'],
     ask: { question: 'Where do you do your food shop?', about: 'Your shopping list pops up when you get there.' },
   },

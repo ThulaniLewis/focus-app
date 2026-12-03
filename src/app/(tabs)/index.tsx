@@ -19,6 +19,7 @@ import { allDayEvents } from '../../lib/dumpContext';
 import { GrabListCards } from '../../components/GrabListCard';
 import { AwayLine } from '../../components/AwayLine';
 import { LiveTripCards } from '../../components/LiveTripCard';
+import { LocationStrip } from '../../components/LocationStrip';
 import { useAwayPaused } from '../../lib/useAway';
 import { useNow, useStore } from '../../lib/store';
 import { radius, space, useColors } from '../../theme';
@@ -84,6 +85,7 @@ function TodayList() {
         <IconButton name="settings" label="Settings" tone="quiet" onPress={() => router.navigate('/settings')} />
       </View>
 
+      <LocationStrip />
       <AwayLine />
 
       <LiveTripCards />

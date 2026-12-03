@@ -41,6 +41,16 @@ export function latLonAt(x: number, y: number, zoom: number): { lat: number; lon
   return { lat, lon };
 }
 
+/** The smallest and biggest circle a place can have, in metres. */
+export const MIN_CIRCLE_M = 50;
+export const MAX_CIRCLE_M = 1000;
+
+/** The circle after dragging its edge handle sideways by dx pixels: kept in range, to the nearest 5 m. */
+export function circleFromDrag(startM: number, dx: number, metresPerPixel: number): number {
+  const m = startM + dx * metresPerPixel;
+  return Math.min(MAX_CIRCLE_M, Math.max(MIN_CIRCLE_M, Math.round(m / 5) * 5));
+}
+
 /** Where the pin lands when the map under it is dragged by (dx, dy) pixels. The pin stays in the middle. */
 export function dragPin(lat: number, lon: number, zoom: number, dx: number, dy: number): { lat: number; lon: number } {
   const c = worldPx(lat, lon, zoom);

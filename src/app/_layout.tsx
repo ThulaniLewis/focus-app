@@ -94,8 +94,9 @@ function ScreenTracker() {
 function RoomLinks() {
   useEffect(() => {
     const go = (url: string | null) => {
-      // Place pop-ups: the shopping list (focus://space/<id>), a place's reminders and the work routine.
-      const placeLink = url?.match(/^[a-z0-9+.-]*focus:\/{0,3}(space|place-reminder|work|grab|away)\/([^/?#]+)(\?left=1)?/i);
+      // Place pop-ups: the shopping list (focus://shop/all, or focus://space/<id> from older builds), a
+      // place's reminders and the work routine.
+      const placeLink = url?.match(/^[a-z0-9+.-]*focus:\/{0,3}(space|shop|place-reminder|work|grab|away)\/([^/?#]+)(\?left=1)?/i);
       if (placeLink) {
         const to = `/${placeLink[1].toLowerCase()}/${decodeURIComponent(placeLink[2])}${placeLink[3] ?? ''}`;
         setTimeout(() => router.navigate(to as any), 50);
@@ -213,13 +214,11 @@ function NotificationLinks() {
         setTimeout(() => router.navigate(to as any), 300);
         return;
       }
-      // A place notice ("On your shopping list"): open the shopping list.
+      // A place notice ("Do you want to see your shopping list?"): the list from every space.
       if (data?.open === 'shopping') {
-        const shop = latest.current.state.spaces.find((s) => s.kind === 'shopping');
-        if (shop) setTimeout(() => router.navigate(`/space/${shop.id}`), 300);
+        setTimeout(() => router.navigate('/shop/all'), 300);
         return;
-      }
-      // The room round check-in: open the room, where the round can be stopped or carried on.
+      }      // The room round check-in: open the room, where the round can be stopped or carried on.
       if (data?.roundRoom) {
         const room = data.roundRoom;
         setTimeout(() => router.navigate(`/room/${room}`), 300);

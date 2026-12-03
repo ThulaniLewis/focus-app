@@ -78,6 +78,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="work/[id]" options={hidden} />
       <Tabs.Screen name="grab/[id]" options={hidden} />
       <Tabs.Screen name="away/[id]" options={hidden} />
+      <Tabs.Screen name="shop/[id]" options={hidden} />
+      <Tabs.Screen name="location-fix" options={hidden} />
       <Tabs.Screen name="note" options={hidden} />
       <Tabs.Screen name="tablet-settings" options={dash ? { ...hidden, tabBarStyle: { display: 'none' } } : hidden} />
       <Tabs.Screen name="comeup"options={dash ? { ...hidden, tabBarStyle: { display: 'none' } } : hidden} />

@@ -5,7 +5,7 @@
 // decide the state and then thrown away: the only trail kept is the arrive and leave log.
 //
 // Nothing here knows anyone's places. Every place, its circle and what happens there is data she sets.
-import type { State } from './types';
+import type { Space, State, Task } from './types';
 
 import { askLine, cleanLink, didLine, type LinkedTask, type TaskLink } from './placeLinks';
 import { arriveLine, type Away, awayNow, cleanAwayRecord, cleanGrabList, type GrabList, grabsFor, leftLine, unticked } from './grabLists';
@@ -68,6 +68,19 @@ export type Presence = {
   pending?: { placeId: string | null; firstSeen: string; source: Source } | null;
 };
 
+/**
+ * How often positions come (brief 5 Stage 1). Low power is every 5 minutes; fast is every minute at
+ * high accuracy, from leaving somewhere until she settles (still for 10 minutes) or gets home.
+ * `anchor` is where she was last standing still, to tell settling from moving.
+ */
+export type TrackState = { mode: 'fast' | 'slow'; since: string; why: string; anchor?: { lat: number; lon: number; since: string } };
+
+function cleanTrack(t: any): TrackState | undefined {
+  if (!t || (t.mode !== 'fast' && t.mode !== 'slow') || typeof t.since !== 'string') return undefined;
+  const a = t.anchor && Number.isFinite(t.anchor.lat) && Number.isFinite(t.anchor.lon) && typeof t.anchor.since === 'string' ? t.anchor : undefined;
+  return { mode: t.mode, since: t.since, why: typeof t.why === 'string' ? t.why : '', ...(a ? { anchor: { lat: a.lat, lon: a.lon, since: a.since } } : {}) };
+}
+
 /** Standing still somewhere that isn't one of her places, for "any supermarket". */
 export type Still = { lat: number; lon: number; since: string; asked?: boolean };
 
@@ -97,9 +110,15 @@ export type GeoData = {
   lookups?: { day: string; n: number };
   /** Key place types she said aren't for her, so Focus stops asking. */
   skipped?: PlaceType[];
+  /** When an arrival card was last shown at each place, so one visit gets one card. */
+  visits?: Record<string, string>;
+  /** Fast or low power positions (brief 5 Stage 1). */
+  track?: TrackState;
+  /** Saved-data version: 2 moved food shops still on the old 120 m circle to 200 m. */
+  v?: number;
 };
 
-export const EMPTY_GEO: GeoData = { places: [], presence: { placeId: null, since: null, pending: null }, log: [], reminders: [], links: [], grabLists: [], away: null, anySupermarket: false, ticks: [] };
+export const EMPTY_GEO: GeoData = { v: 2, places: [], presence: { placeId: null, since: null, pending: null }, log: [], reminders: [], links: [], grabLists: [], away: null, anySupermarket: false, ticks: [] };
 
 /** A change has to hold this long before it counts, so the edge of a circle doesn't flicker. */
 export const HOLD_MS = 2 * 60 * 1000;
@@ -109,6 +128,12 @@ export const EDGE_MARGIN_M = 40;
 export const MAX_ACCURACY_M = 250;
 /** A check as Focus opens is believed straight away when it's this sharp. */
 export const SHARP_M = 50;
+/** At a quick-arrive place (a food shop), one position this sharp inside it is enough. */
+export const QUICK_FIX_M = 50;
+/** Back at the same place within this long of its last card: the same visit, no second card. */
+export const REVISIT_MS = 45 * 60 * 1000;
+/** The food shop circle before brief 5 (now 200 m). */
+export const OLD_FOOD_SHOP_M = 120;
 /** Notifications for an arrival or departure found out later than this are not sent (it's old news). */
 export const STALE_MS = 30 * 60 * 1000;
 /** How long the log is kept. */
@@ -149,6 +174,14 @@ export function placeForFix(places: GeoPlace[], current: string | null, fix: Pic
   return best ? best.id : null;
 }
 
+/** Does this observation count as arriving at a quick-arrive place straight away? */
+export function quickArrival(places: GeoPlace[], placeId: string, obs: Fix | FenceEvent): boolean {
+  const p = places.find((x) => x.id === placeId);
+  if (!p || !typeInfo(p.type).quickArrive) return false;
+  if (obs.source === 'geofence') return obs.inside && obs.placeId === placeId;
+  return obs.accuracyM != null && obs.accuracyM < QUICK_FIX_M;
+}
+
 function placeForFence(presence: Presence, e: FenceEvent): string | null | undefined {
   if (e.inside) return e.placeId;
   // Leaving a place only means "out" if that's where she was (or was about to be).
@@ -168,6 +201,8 @@ export function trimLog(log: GeoLogEntry[], now: Date): GeoLogEntry[] {
  *
  * - A change only counts once it has held for HOLD_MS, and it's logged at the time it was first seen.
  * - A sharp check as Focus opens counts straight away.
+ * - Arriving at a quick-arrive place (a food shop) counts straight away on a geofence enter or one
+ *   position sharper than QUICK_FIX_M inside it. Leaving still has to hold, so the edge can't flicker.
  * - The very first look just sets where she is, without logging an arrival she didn't make.
  */
 export function observe(data: GeoData, obs: Fix | FenceEvent): { data: GeoData; events: GeoLogEntry[] } {
@@ -187,7 +222,8 @@ export function observe(data: GeoData, obs: Fix | FenceEvent): { data: GeoData; 
   const firstSeen = pending ? pending.firstSeen : at;
   const held = obs.at.getTime() - new Date(firstSeen).getTime() >= HOLD_MS;
   const sharpOpen = obs.source === 'app-open' && obs.accuracyM != null && obs.accuracyM <= SHARP_M;
-  if (!held && !sharpOpen) {
+  const quick = !!seen && quickArrival(places, seen, obs);
+  if (!held && !sharpOpen && !quick) {
     return { data: { ...data, presence: { ...presence, pending: { placeId: seen, firstSeen, source: pending ? pending.source : obs.source } } }, events: [] };
   }
 
@@ -270,8 +306,15 @@ export function placeActions(
   shopping: string[],
   now: Date,
   linkedDue: Record<string, LinkedTask[]> = {},
+  opts: {
+    /** The list by space, for the card: "Shopping 4, Kitten 2". */
+    shoppingGroups?: { name: string; n: number }[];
+    /** The dev report's test button: ignore once-per-visit. */
+    test?: boolean;
+  } = {},
 ): { data: GeoData; notices: PlaceNotice[] } {
   const notices: PlaceNotice[] = [];
+  let visits = data.visits ?? {};
   let reminders = data.reminders;
   let links = data.links;
   let ticks = data.ticks;
@@ -289,9 +332,12 @@ export function placeActions(
     if (!place) continue;
     const at = new Date(e.at);
     const first = notices.length;
-    if (e.event === 'arrive') {
-      // Home again: away mode ends, and any grab list for home shows first.
-      if (place.type === 'home' && awayNow(away)) away = { ...away!, endedAt: e.at };
+    // One visit, one card: back within REVISIT_MS of the last card here is the same visit.
+    const last = visits[place.id];
+    const repeat = e.event === 'arrive' && !opts.test && !!last && at.getTime() - new Date(last).getTime() < REVISIT_MS && at.getTime() >= new Date(last).getTime();
+    if (e.event === 'arrive' && place.type === 'home' && awayNow(away)) away = { ...away!, endedAt: e.at };
+    if (e.event === 'arrive' && !repeat) {
+      // Home again: away mode has ended (above), and any grab list for home shows first.
       for (const g of grabsFor(grabLists, place.id)) {
         if (!unticked(g).length) continue;
         notices.push({ kind: 'full-screen', id: `grab-${g.id}-${e.at}`, title: arriveLine(place), body: listLine(unticked(g).map((i) => i.text)), open: { to: 'grab', listId: g.id } });
@@ -299,7 +345,7 @@ export function placeActions(
       }
       if (does(place, 'offer-shopping-list') && shopping.length) {
         const n = shopping.length;
-        notices.push({ kind: 'full-screen', id: `arrive-${place.id}-${e.at}`, title: 'Do you want to see your shopping list?', body: `${n} ${n === 1 ? 'thing' : 'things'} on it.`, open: { to: 'shopping' } });
+        notices.push({ kind: 'full-screen', id: `arrive-${place.id}-${e.at}`, title: 'Do you want to see your shopping list?', body: shoppingBody(n, opts.shoppingGroups), open: { to: 'shopping' } });
       }
       if (does(place, 'work-routine')) {
         notices.push({ kind: 'full-screen', id: `work-${place.id}-${e.at}`, title: `You're at ${place.name}`, body: "Today's meetings, your work list and when to leave.", open: { to: 'work', placeId: place.id } });
@@ -313,7 +359,7 @@ export function placeActions(
     const open = linkOn ? (linkedDue[place.id] ?? []).filter((t) => links.some((l) => l.taskId === t.id && l.placeId === place.id)) : [];
     const dueRems = remOn ? reminders.filter((r) => reminderDue(r, place.id, e.event, at)) : [];
     const dueTasks = e.event === 'arrive' ? open : [];
-    if (dueRems.length || dueTasks.length) {
+    if ((dueRems.length || dueTasks.length) && !repeat) {
       // One card per arrival: the linked tasks first, then the reminders.
       notices.push({
         kind: 'full-screen',
@@ -352,9 +398,20 @@ export function placeActions(
       }
     }
     for (let i = first; i < notices.length; i++) notices[i] = { ...notices[i], ev: `${e.event}:${e.placeId}` };
+    if (e.event === 'arrive' && notices.length > first && !opts.test) visits = { ...visits, [place.id]: e.at };
   }
-  const changed = reminders !== data.reminders || ticks !== data.ticks || links !== data.links || grabLists !== data.grabLists || away !== data.away;
-  return { data: changed ? { ...data, reminders, links, ticks, grabLists, away } : data, notices };
+  // Forget visits after a day.
+  const cut = now.getTime() - 86400000;
+  if (Object.values(visits).some((v) => new Date(v).getTime() < cut)) visits = Object.fromEntries(Object.entries(visits).filter(([, v]) => new Date(v).getTime() >= cut));
+  const changed = reminders !== data.reminders || ticks !== data.ticks || links !== data.links || grabLists !== data.grabLists || away !== data.away || visits !== (data.visits ?? {});
+  return { data: changed ? { ...data, reminders, links, ticks, grabLists, away, ...(Object.keys(visits).length ? { visits } : {}) } : data, notices };
+}
+
+/** "6 things: Shopping 4, Kitten 2." or "3 things on it." */
+export function shoppingBody(n: number, groups?: { name: string; n: number }[]): string {
+  const things = `${n} ${n === 1 ? 'thing' : 'things'}`;
+  if (!groups || groups.length < 2) return `${things} on it.`;
+  return `${things}: ${groups.map((g) => `${g.name} ${g.n}`).join(', ')}.`;
 }
 
 // ---------- Any supermarket (off by default) ----------
@@ -390,11 +447,32 @@ export function countLookup(data: GeoData, now: Date): GeoData {
 
 export const shoppingSpaceId = (state: Pick<State, 'spaces'>) => state.spaces.find((s) => s.kind === 'shopping')?.id;
 
-/** What's still to buy, as Today counts it. */
-export function shoppingItems(state: Pick<State, 'spaces' | 'tasks'>): { id: string; title: string }[] {
+export type BuyItem = { id: string; title: string; spaceId?: string };
+
+/** Is this a thing to buy? Anything in the Shopping space, or anything marked to buy in any space. */
+export const isToBuy = (t: Pick<Task, 'kind' | 'spaceId'>, shoppingId: string | undefined) => t.kind === 'buy' || (!!shoppingId && t.spaceId === shoppingId);
+
+/** Everything still to buy, from every space (brief 5): one list at the shop. */
+export function shoppingItems(state: Pick<State, 'spaces' | 'tasks'>): BuyItem[] {
   const id = shoppingSpaceId(state);
-  if (!id) return [];
-  return state.tasks.filter((t) => t.spaceId === id && !t.done).map((t) => ({ id: t.id, title: t.title }));
+  return state.tasks.filter((t) => isToBuy(t, id) && !t.done).map((t) => ({ id: t.id, title: t.title, spaceId: t.spaceId }));
+}
+
+/**
+ * The list by space for the arrival card, the Shopping space first. Phone-only spaces aren't named
+ * (the card can show on the lock screen): their things count as "other".
+ */
+export function shoppingGroups(items: Pick<BuyItem, 'spaceId'>[], spaces: Pick<Space, 'id' | 'name' | 'kind' | 'privacy'>[]): { name: string; n: number }[] {
+  const counts = new Map<string, number>();
+  for (const i of items) {
+    const sp = spaces.find((s) => s.id === i.spaceId);
+    const name = !sp ? 'other' : sp.kind === 'private' || sp.privacy === 'phone' ? 'other' : sp.name;
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const shop = spaces.find((s) => s.kind === 'shopping')?.name;
+  return [...counts.entries()]
+    .map(([name, n]) => ({ name, n }))
+    .sort((a, b) => (a.name === shop ? -1 : b.name === shop ? 1 : a.name === 'other' ? 1 : b.name === 'other' ? -1 : b.n - a.n));
 }
 
 /**
@@ -405,10 +483,15 @@ export function mergeShopping(
   local: { id: string; title: string }[],
   remote: { id: string; title: string; done: boolean; deleted?: boolean }[] | null,
 ): string[] {
-  if (!remote) return local.map((i) => i.title);
-  const byId = new Map(local.map((i) => [i.id, i.title] as [string, string | null]));
-  for (const r of remote) byId.set(r.id, r.done || r.deleted ? null : r.title);
-  return [...byId.values()].filter((t): t is string => !!t);
+  return mergeShoppingItems(local, remote).map((i) => i.title);
+}
+
+/** The same, keeping which space each thing is in. */
+export function mergeShoppingItems(local: BuyItem[], remote: (BuyItem & { done: boolean; deleted?: boolean })[] | null): BuyItem[] {
+  if (!remote) return local;
+  const byId = new Map(local.map((i) => [i.id, i] as [string, BuyItem | null]));
+  for (const r of remote) byId.set(r.id, r.done || r.deleted ? null : { id: r.id, title: r.title, spaceId: r.spaceId ?? byId.get(r.id)?.spaceId });
+  return [...byId.values()].filter((t): t is BuyItem => !!t && !!t.title);
 }
 
 // ---------- Showing it ----------
@@ -508,5 +591,10 @@ export function parseGeo(raw: unknown): GeoData {
   const live = cleanLive(s.live, new Date());
   const liveStatus = s.liveStatus && typeof s.liveStatus.at === 'string' ? { at: s.liveStatus.at, ok: s.liveStatus.ok === true } : undefined;
   const skipped = Array.isArray(s.skipped) ? s.skipped.filter((t: unknown) => typeof t === 'string').map(cleanType) : [];
-  return { places, presence, log, reminders, links, grabLists, away, anySupermarket: s.anySupermarket === true, ticks, ...(still ? { still } : {}), ...(lookups ? { lookups } : {}), ...(skipped.length ? { skipped } : {}), ...(awayAsk ? { awayAsk } : {}), ...(live.length ? { live } : {}), ...(liveStatus ? { liveStatus } : {}) };
+  const visits: Record<string, string> = {};
+  if (s.visits && typeof s.visits === 'object') for (const [k, v] of Object.entries(s.visits)) if (ids.has(k) && typeof v === 'string') visits[k] = v;
+  const track = cleanTrack(s.track);
+  // Version 2: food shops still on the old default circle move to the new, bigger one.
+  const v2 = (Number(s.v) || 1) < 2 ? places.map((p: GeoPlace) => (p.type === 'food-shop' && p.radiusM === OLD_FOOD_SHOP_M ? { ...p, radiusM: defaultRadius('food-shop') } : p)) : places;
+  return { v: 2, places: v2, presence, log, reminders, links, grabLists, away, anySupermarket: s.anySupermarket === true, ticks, ...(still ? { still } : {}), ...(lookups ? { lookups } : {}), ...(skipped.length ? { skipped } : {}), ...(awayAsk ? { awayAsk } : {}), ...(live.length ? { live } : {}), ...(liveStatus ? { liveStatus } : {}), ...(Object.keys(visits).length ? { visits } : {}), ...(track ? { track } : {}) };
 }

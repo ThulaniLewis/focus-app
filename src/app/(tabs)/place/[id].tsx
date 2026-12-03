@@ -10,6 +10,7 @@ import { MapPreview } from '../../../components/MapPreview';
 import { Button, Card, Check, Header, Screen, Section, T, Toggle } from '../../../components/ui';
 import { type GeoPlace, type PlaceReminder } from '../../../lib/geo';
 import { addReminder, deleteReminder, setPlaces, setReminderDone, useGeo } from '../../../lib/geoStore';
+import { MAX_CIRCLE_M, MIN_CIRCLE_M } from '../../../lib/mapTiles';
 import { hereNow, roughlyHere } from '../../../lib/location';
 import { newSession, NOT_FOUND, placeFor, type SearchProblem, type Suggestion, suggestAddress } from '../../../lib/placeSearch';
 import { type Behaviour, cleanType, does, LOG_LINE, PLACE_TYPES, type PlaceType, sentence, typeInfo } from '../../../lib/placeTypes';
@@ -235,7 +236,11 @@ export default function PlaceEditor() {
 
   const nudgeRadius = (by: number) => {
     touchedRadius.current = true;
-    setRadius((r) => Math.min(1000, Math.max(50, r + by)));
+    setRadius((r) => Math.min(MAX_CIRCLE_M, Math.max(MIN_CIRCLE_M, r + by)));
+  };
+  const setRadiusTo = (m: number) => {
+    touchedRadius.current = true;
+    setRadius(m);
   };
 
   const addRem = () => {
@@ -292,7 +297,7 @@ export default function PlaceEditor() {
       {pin && (
         <Card>
           <View onLayout={(e) => setMapWidth(e.nativeEvent.layout.width)}>
-            <MapPreview lat={pin.lat} lon={pin.lon} radiusM={radiusM} width={mapWidth} height={changing ? 200 : 150} onMove={changing ? (p) => setPin({ ...p, address: pin.address }) : undefined} />
+            <MapPreview lat={pin.lat} lon={pin.lon} radiusM={radiusM} width={mapWidth} height={changing ? 200 : 150} onMove={changing ? (p) => setPin({ ...p, address: pin.address }) : undefined} onResize={changing ? setRadiusTo : undefined} />
           </View>
           {changing && (
             <>
@@ -302,7 +307,7 @@ export default function PlaceEditor() {
                 <Button kind="soft" small label="Smaller" onPress={() => nudgeRadius(-25)} />
                 <Button kind="soft" small label="Bigger" onPress={() => nudgeRadius(25)} />
               </View>
-              <T v="caption" muted>Pin slightly off? Drag the map until the pin sits in the right spot.</T>
+              <T v="caption" muted>Pin slightly off? Drag the map until the pin sits in the right spot. Drag the dot on the circle to make it bigger or smaller: big enough to take in the car park and the doors.</T>
             </>
           )}
         </Card>

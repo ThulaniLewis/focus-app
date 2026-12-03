@@ -9,6 +9,7 @@ import { buildReport, weekSummary } from '../../lib/devlog';
 import { isTabletDevice } from '../../lib/device';
 import { useGeo } from '../../lib/geoStore';
 import { loadTrace, type TraceEntry, traceLines } from '../../lib/locTrace';
+import { pretendArrive } from '../../lib/location';
 import { typeInfo } from '../../lib/placeTypes';
 import { previousScreen } from '../../lib/screens';
 import { useStore } from '../../lib/store';
@@ -41,6 +42,7 @@ export default function DevReport() {
   const phone = !isTabletDevice();
   const [includePrivate, setIncludePrivate] = useState(false);
   const [trace, setTrace] = useState<TraceEntry[]>([]);
+  const [tested, setTested] = useState<string | null>(null);
   useEffect(() => {
     if (phone) loadTrace().then(setTrace).catch(() => {});
   }, [phone]);
@@ -108,6 +110,33 @@ export default function DevReport() {
           <T v="bodyStrong">Location trace</T>
           {recent.length ? recent.map((l, i) => <T key={i} v="caption">{l.slice(2)}</T>) : <T v="body" muted>Nothing logged yet. It fills up as you move about.</T>}
           <T v="caption" muted>Last day shown. The report has 3 days. Kept 14 days, on this phone only.</T>
+        </Card>
+      ) : null}
+
+      {phone && geo.places.length ? (
+        <Card>
+          <T v="bodyStrong">{"Pretend I've arrived at…"}</T>
+          <T v="caption" muted>{"Runs the real arrival for that place now: the list, the cards and the notification. Where Focus thinks you are doesn't change."}</T>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
+            {geo.places.map((p) => (
+              <Button
+                key={p.id}
+                kind="soft"
+                small
+                label={p.name}
+                onPress={() => {
+                  setTested(`Trying ${p.name}…`);
+                  pretendArrive(p.id)
+                    .then((r) => {
+                      setTested(r);
+                      return loadTrace().then(setTrace);
+                    })
+                    .catch(() => setTested("Couldn't run the test."));
+                }}
+              />
+            ))}
+          </View>
+          {tested ? <T v="body" muted>{tested}</T> : null}
         </Card>
       ) : null}
 

@@ -56,7 +56,7 @@ export const WHY_TEXT: Record<TraceWhy, string> = {
 export type TraceEntry = {
   /** When it happened (the position's own time, or the event's). */
   at: string;
-  src: Source | 'health';
+  src: Source | 'health' | 'test';
   fence?: 'enter' | 'exit';
   /** Accuracy in metres, for positions. */
   acc?: number | null;
@@ -166,6 +166,38 @@ export function traceHealth(last: TraceEntry | undefined, h: { running: boolean;
   return { at: now.toISOString(), src: 'health', did, why: !h.running || !h.background ? 'tracking-off' : !h.notificationsOk ? 'notifications-blocked' : undefined };
 }
 
+/** No background position for this long, while tracking says it's running: Android has put it to sleep. */
+export const SLEEPING_MS = 30 * 60 * 1000;
+
+export type LocHealth =
+  | { ok: true }
+  | { ok: false; problem: 'always-off' | 'stopped' | 'sleeping' | 'silent'; line: string; detail: string };
+
+/** Is location actually working? For Today's "Location stopped. Fix" strip (brief 5 Stage 1). */
+export function locationHealth(h: {
+  /** Places on, on the phone, with at least one place. */
+  wanted: boolean;
+  background: boolean;
+  running: boolean;
+  notificationsOk: boolean;
+  /** The last background position in the trace, if any. */
+  lastFixAt: string | null;
+  now: Date;
+}): LocHealth {
+  if (!h.wanted) return { ok: true };
+  if (!h.background) return { ok: false, problem: 'always-off', line: 'Location stopped.', detail: '"Allow all the time" is off, so Focus can\'t notice where you are with the app closed.' };
+  if (!h.running) return { ok: false, problem: 'stopped', line: 'Location stopped.', detail: "Focus's location tracking isn't running." };
+  if (h.lastFixAt && h.now.getTime() - new Date(h.lastFixAt).getTime() > SLEEPING_MS) {
+    const t = new Date(h.lastFixAt);
+    return { ok: false, problem: 'sleeping', line: 'Location stopped.', detail: `No position since ${pad(t.getHours())}:${pad(t.getMinutes())}. The phone has probably put Focus to sleep.` };
+  }
+  if (!h.notificationsOk) return { ok: false, problem: 'silent', line: 'Place alerts are silent.', detail: 'Notifications for Focus are off or set to silent, so arrival cards would not show.' };
+  return { ok: true };
+}
+
+/** The last real background position in the trace (not a rate switch or a look-up). */
+export const lastBackgroundFix = (trace: TraceEntry[]): string | null => [...trace].reverse().find((t) => t.src === 'background' && t.acc !== undefined)?.at ?? null;
+
 /** A gap in background positions longer than this is worth pointing out: tracking may have stopped. */
 export const GAP_MS = 20 * 60 * 1000;
 
@@ -177,7 +209,7 @@ const stamp = (iso: string) => {
   const d = new Date(iso);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 };
-const SRC: Record<TraceEntry['src'], string> = { geofence: 'geofence', background: 'background fix', 'app-open': 'fix as Focus opened', health: 'health' };
+const SRC: Record<TraceEntry['src'], string> = { geofence: 'geofence', background: 'background fix', 'app-open': 'fix as Focus opened', health: 'health', test: 'test button' };
 
 /** The trace as report lines, oldest first, with gaps in background positions called out. */
 export function traceLines(trace: TraceEntry[], nameOf: NameOf, since: Date): string[] {
@@ -186,7 +218,7 @@ export function traceLines(trace: TraceEntry[], nameOf: NameOf, since: Date): st
   let lastFix: string | null = null;
   for (const t of trace) {
     if (new Date(t.at).getTime() < since.getTime()) continue;
-    if (t.src === 'background') {
+    if (t.src === 'background' && t.acc !== undefined) {
       if (lastFix && new Date(t.at).getTime() - new Date(lastFix).getTime() > GAP_MS)
         lines.push(`- ⚠ No background fixes from ${stamp(lastFix).slice(11, 16)} to ${stamp(t.at).slice(11, 16)}: tracking may have been paused`);
       lastFix = t.at;
