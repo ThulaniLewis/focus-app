@@ -1,10 +1,14 @@
 // The Focus theme. Colours, type, spacing and radius come from tokens.ts, which is generated from
-// docs/design/focus-tokens.json (dusty rose, Lexend and Atkinson Hyperlegible Next). Use only these values.
+// docs/design/focus-tokens.json (palette D: warm neutral, a pastel per space, dusty rose used rarely;
+// Lexend and Atkinson Hyperlegible Next, weights 400 and 500). Use only these values.
 import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
 import { darkColors, lightColors, radius, space, type } from './tokens';
 
 export { radius, space, type };
+
+/** The tablet's night screen, the same in light and dark: near black, a dim clock. Not in the tokens file (v3). */
+export const night = { bg: '#08090A', clock: '#9A8A8F', text: '#7E6E73' } as const;
 
 /** Black behind a sheet. */
 export const scrim = { phone: 'rgba(0,0,0,0.45)', dash: 'rgba(0,0,0,0.6)' } as const;

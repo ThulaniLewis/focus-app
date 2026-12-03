@@ -1,4 +1,5 @@
 // Brings saved data from older builds up to date. Pure, so it can be tested.
+import { withPastels } from './spaceColors';
 import { DEFAULT_ROOMS, DEFAULT_SETTINGS, DEFAULT_SPACES, OLD_DEFAULT_ROOMS, type Room, type State } from './types';
 
 function migrateRooms(raw: unknown): Room[] {
@@ -27,7 +28,8 @@ export function migrate(saved: any): State {
   return {
     tasks: Array.isArray(s.tasks) ? s.tasks : [],
     notes: Array.isArray(s.notes) ? s.notes : [],
-    spaces: Array.isArray(s.spaces) && s.spaces.length ? s.spaces : DEFAULT_SPACES,
+    // Every space gets its pastel once; ones already chosen stay.
+    spaces: withPastels(Array.isArray(s.spaces) && s.spaces.length ? s.spaces : DEFAULT_SPACES),
     checkins: Array.isArray(s.checkins) ? s.checkins : [],
     settings,
     // Phone-only extras (never synced): keep them through a reload.

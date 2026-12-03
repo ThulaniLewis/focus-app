@@ -13,7 +13,7 @@ import { useColors } from '../theme';
 import { Icon } from './Icon';
 import { Button, Card, T } from './ui';
 
-function usePlacesOn() {
+export function usePlacesOn() {
   const { state } = useStore();
   return useDeviceRole() === 'phone' && featureOn(state.settings, 'places');
 }

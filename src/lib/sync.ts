@@ -4,6 +4,7 @@
 // Privacy: anything in a phone-only space (Just for me, Money), Just for me notes, check-ins,
 // momentum notes and anything about sleep NEVER leaves the phone. They aren't uploaded at all,
 // so they can't appear on the tablet, even by mistake.
+import { withPastels } from './spaceColors';
 import type { Settings, Space, State, Task } from './types';
 
 export type RowKind = 'task' | 'settings' | 'spaces';
@@ -189,7 +190,7 @@ export function applyRemote(
     } else if (r.kind === 'spaces' && Array.isArray(r.data) && !dirty('spaces')) {
       const remote = r.data as Space[];
       // Shared spaces come from the server; this device's private spaces stay as they are.
-      spaces = [...remote.filter((s) => s.privacy === 'everywhere'), ...spaces.filter((s) => s.privacy !== 'everywhere' && !remote.some((x) => x.id === s.id))];
+      spaces = withPastels([...remote.filter((s) => s.privacy === 'everywhere'), ...spaces.filter((s) => s.privacy !== 'everywhere' && !remote.some((x) => x.id === s.id))]);
       nextShadow.spaces = fingerprint(spaces.filter((s) => s.privacy === 'everywhere'));
     }
   }

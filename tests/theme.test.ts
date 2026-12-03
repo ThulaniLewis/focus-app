@@ -12,9 +12,15 @@ test('src/theme/tokens.ts is up to date with docs/design/focus-tokens.json', () 
   assert.equal(readFileSync(OUT_PATH, 'utf8').replace(/\r\n/g, '\n'), fresh, 'Run `npm run theme`');
 });
 
-test('the theme is the dusty rose pack, light and dark', () => {
-  assert.equal(lightColors.primary, '#9C4F67');
-  assert.equal(darkColors.primary, '#E3A9BA');
+test('the theme is palette D, light and dark: warm neutral, rose kept for the few main things, weights 400 and 500', () => {
+  assert.equal(lightColors.bg, '#FAF8F4');
+  assert.equal(lightColors.primary, '#94566A');
+  assert.equal(darkColors.primary, '#E0A9B8');
+  assert.equal(lightColors.surface, lightColors.bg, 'cards are outlined, never filled');
+  for (const p of ['Rose', 'Sage', 'Sky', 'Butter', 'Lilac', 'Peach', 'Mint', 'Sand']) {
+    assert.ok((lightColors as any)[`space${p}`] && (lightColors as any)[`space${p}Ink`], `space ${p}`);
+  }
+  for (const s of Object.values(type)) assert.match(s.fontFamily, /_(400Regular|500Medium)$/);
   assert.deepEqual(Object.keys(darkColors).sort(), Object.keys(lightColors).sort());
   assert.match(type.display.fontFamily, /^Lexend_/);
   assert.match(type.body.fontFamily, /^AtkinsonHyperlegibleNext_/);

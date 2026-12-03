@@ -96,6 +96,8 @@ export type Space = {
   privacy: Privacy;
   /** Icon name from the Feather set. */
   icon: string;
+  /** Its pastel (spaceColors.ts): rose, sage, sky, butter, mint, peach, sand or lilac. */
+  color?: 'rose' | 'sage' | 'sky' | 'butter' | 'mint' | 'peach' | 'sand' | 'lilac';
 };
 
 export type Floor = 'up' | 'down' | '';

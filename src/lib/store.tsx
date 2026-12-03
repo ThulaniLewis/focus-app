@@ -14,6 +14,7 @@ import { AppState } from 'react-native';
 import { dayKey, elapsedSec, roomNameOf, slug } from './time';
 import { addToCalendar } from './calendar';
 import { migrate, STATE_KEY } from './migrate';
+import { nextPastel } from './spaceColors';
 import { applySetup } from './seed';
 import { markWith } from './marks';
 import { loadDeviceRole } from './deviceRole';
@@ -96,7 +97,7 @@ type Ctx = {
   setTravel: (placeName: string, travelMin: number) => void;
   setRooms: (rooms: Room[]) => void;
   addSpace: (name: string) => void;
-  updateSpace: (spaceId: string, patch: Partial<Pick<Space, 'name' | 'privacy'>>) => void;
+  updateSpace: (spaceId: string, patch: Partial<Pick<Space, 'name' | 'privacy' | 'color'>>) => void;
   deleteSpace: (spaceId: string) => void;
   moveToSpace: (taskId: string, spaceId: string | undefined) => void;
   addCheckin: (feeling: string) => void;
@@ -621,7 +622,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (!clean) return;
         change(`Added ${clean}`, (s) => ({
           ...s,
-          spaces: [...s.spaces, { id: (slug(clean) || 'space') + '-' + id().slice(0, 4), name: clean, kind: 'general', privacy: 'everywhere', icon: 'folder' }],
+          spaces: [...s.spaces, { id: (slug(clean) || 'space') + '-' + id().slice(0, 4), name: clean, kind: 'general', privacy: 'everywhere', icon: 'folder', color: nextPastel(s.spaces) }],
         }));
       },
       updateSpace(spaceId, patch) {

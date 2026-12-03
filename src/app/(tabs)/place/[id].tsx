@@ -35,7 +35,7 @@ function Chips<T extends string>({ options, value, onPick, label }: { options: {
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
             accessibilityLabel={o.label}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: space[1], minHeight: 40, paddingHorizontal: space[3], borderRadius: radius.pill, backgroundColor: on ? c.primary : 'transparent', borderWidth: on ? 0 : 1, borderColor: c.outline }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: space[1], minHeight: 40, paddingHorizontal: space[3], borderRadius: radius.pill, backgroundColor: on ? c.primary : 'transparent', borderWidth: on ? 0 : 1, borderColor: c.lineStrong }}
           >
             {o.icon ? <Icon name={o.icon} size={16} color={on ? c.onPrimary : c.ink} /> : null}
             <T v="label" color={on ? c.onPrimary : c.ink}>{o.label}</T>

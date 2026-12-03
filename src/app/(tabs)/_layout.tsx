@@ -28,12 +28,12 @@ export default function TabsLayout() {
         tabBarStyle:
           dash && DASH_ROUTES.has(route.name)
             ? { display: 'none' }
-            : { backgroundColor: c.surfaceRaised, borderTopColor: c.line, height: 70 + insets.bottom, paddingBottom: insets.bottom + 6, paddingTop: 6 },
-        tabBarLabelStyle: { fontFamily: font.bodyStrong, fontSize: type.caption.fontSize },
+            : { backgroundColor: c.bg, borderTopColor: c.line, borderTopWidth: 1, height: 84 + insets.bottom, paddingBottom: insets.bottom + 10, paddingTop: 10 },
+        tabBarLabelStyle: { fontFamily: font.body, fontSize: type.caption.fontSize },
         sceneStyle: { backgroundColor: c.bg },
       })}
     >
-      <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: icon('sun') }} />
+      <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: icon('home') }} />
       <Tabs.Screen name="spaces" options={{ title: 'Spaces', tabBarIcon: icon('grid') }} />
       <Tabs.Screen
         name="dump"
@@ -50,10 +50,6 @@ export default function TabsLayout() {
                 backgroundColor: c.primary,
                 alignItems: 'center',
                 justifyContent: 'center',
-                marginTop: -22,
-                borderWidth: 4,
-                borderColor: c.surfaceRaised,
-                elevation: 4,
               }}
             >
               <Icon name="mic" size={26} color={c.onPrimary} />

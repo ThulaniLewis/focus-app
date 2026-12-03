@@ -34,7 +34,7 @@ function Row({ icon, title, line, onPress, ask, last, label }: { icon: string; t
           backgroundColor: ask ? 'transparent' : c.primarySoft,
           borderWidth: ask ? 1.5 : 0,
           borderStyle: 'dashed',
-          borderColor: c.outline,
+          borderColor: c.lineStrong,
         }}
       >
         <Icon name={icon} size={18} color={ask ? c.inkMuted : c.primaryStrong} />

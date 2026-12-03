@@ -100,9 +100,12 @@ export function Flash({ id, children }: { id: string; children: React.ReactNode 
 
 export function Card({ children, tone = 'surface', style }: { children: React.ReactNode; tone?: 'surface' | 'primary' | 'nudge' | 'soft' | 'sunken'; style?: ViewStyle }) {
   const c = useColors();
-  const bg = { surface: c.surface, primary: c.primary, nudge: c.nudgeSoft, soft: c.primarySoft, sunken: c.surfaceSunken }[tone];
+  // Outlined, never filled (brief 5): a 1px line on the background. Soft and nudge only change the
+  // line; sunken is a quiet well (phone only rows); primary stays for the rare rose block.
+  const bg = { surface: c.surface, primary: c.primary, nudge: c.surface, soft: c.surface, sunken: c.surfaceSunken }[tone];
+  const line = { surface: c.line, nudge: c.lineStrong, soft: c.lineFocus, primary: undefined, sunken: undefined }[tone];
   return (
-    <View style={[{ backgroundColor: bg, borderRadius: radius.md, padding: space[4], gap: space[2] }, tone === 'surface' && { borderWidth: StyleSheet.hairlineWidth, borderColor: c.line }, style]}>
+    <View style={[{ backgroundColor: bg, borderRadius: radius.md, padding: space[4], gap: space[2] }, line ? { borderWidth: 1, borderColor: line } : null, style]}>
       {children}
     </View>
   );
@@ -142,7 +145,7 @@ export function Button({
           justifyContent: 'center',
           opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
         },
-        kind === 'outline' && { borderWidth: 1, borderColor: c.outline },
+        kind === 'outline' && { borderWidth: 1, borderColor: c.lineStrong },
         style,
       ]}
     >

@@ -86,7 +86,7 @@ export default function Settings() {
                     justifyContent: 'center',
                     backgroundColor: on ? c.primary : 'transparent',
                     borderWidth: on ? 0 : 1,
-                    borderColor: c.outline,
+                    borderColor: c.lineStrong,
                   }}
                 >
                   <T v="label" color={on ? c.onPrimary : c.ink}>{l.label}</T>

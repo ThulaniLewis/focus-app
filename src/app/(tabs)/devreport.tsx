@@ -150,7 +150,7 @@ export default function DevReport() {
         style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, borderRadius: radius.md, paddingHorizontal: space[4] }}
       >
         <T v="body">Include private items</T>
-        <View style={{ width: 24, height: 24, borderRadius: space[1] + 2, borderWidth: 2, borderColor: includePrivate ? c.primary : c.outline, backgroundColor: includePrivate ? c.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 24, height: 24, borderRadius: space[1] + 2, borderWidth: 2, borderColor: includePrivate ? c.primary : c.lineStrong, backgroundColor: includePrivate ? c.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           {includePrivate ? <Icon name="check" size={16} color={c.onPrimary} /> : null}
         </View>
       </Pressable>

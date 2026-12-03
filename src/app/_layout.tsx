@@ -1,10 +1,9 @@
-import { Lexend_600SemiBold } from '@expo-google-fonts/lexend';
+import { Lexend_500Medium } from '@expo-google-fonts/lexend';
 import { schemeFor, windDownAt } from '../lib/look';
 import { dayKey } from '../lib/time';
 import {
   AtkinsonHyperlegibleNext_400Regular,
   AtkinsonHyperlegibleNext_500Medium,
-  AtkinsonHyperlegibleNext_600SemiBold,
 } from '@expo-google-fonts/atkinson-hyperlegible-next';
 import { useFonts } from 'expo-font';
 import { router, Stack, usePathname } from 'expo-router';
@@ -121,10 +120,9 @@ function RoomLinks() {
 
 export default function RootLayout() {
   const [loaded] = useFonts({
-    Lexend_600SemiBold,
+    Lexend_500Medium,
     AtkinsonHyperlegibleNext_400Regular,
     AtkinsonHyperlegibleNext_500Medium,
-    AtkinsonHyperlegibleNext_600SemiBold,
   });
   useEffect(() => {
     setupNotifications().catch(() => {});
@@ -152,7 +150,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   }, []);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: k.bg }} contentContainerStyle={{ padding: space[6], paddingTop: space[8] * 2, gap: space[4] }}>
-      <Text style={{ color: k.ink, fontSize: type.title.fontSize, lineHeight: type.title.lineHeight, fontWeight: '600' }}>Something in Focus tripped up</Text>
+      <Text style={{ color: k.ink, fontSize: type.title.fontSize, lineHeight: type.title.lineHeight, fontWeight: '500' }}>Something in Focus tripped up</Text>
       <Text style={{ color: k.inkMuted, fontSize: type.body.fontSize, lineHeight: type.body.lineHeight }}>Screenshot this and send it to Claude. Your tasks are safe.</Text>
       <Text selectable style={{ color: k.nudgeInk, fontSize: type.label.fontSize, lineHeight: type.label.lineHeight, backgroundColor: k.nudgeSoft, padding: space[3], borderRadius: radius.sm }}>
         {String(error?.message ?? error)}
@@ -160,7 +158,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
         {String(error?.stack ?? '').split('\n').slice(0, 8).join('\n')}
       </Text>
       <Pressable onPress={retry} style={{ backgroundColor: k.primary, borderRadius: radius.sm, minHeight: 52, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: k.onPrimary, fontSize: type.bodyStrong.fontSize, fontWeight: '600' }}>Try again</Text>
+        <Text style={{ color: k.onPrimary, fontSize: type.bodyStrong.fontSize, fontWeight: '500' }}>Try again</Text>
       </Pressable>
     </ScrollView>
   );
