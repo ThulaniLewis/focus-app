@@ -1,0 +1,448 @@
+{
+ "name": "Focus",
+ "version": 3,
+ "note": "Palette D with the Today v3 outlined look (26 Nov 2026). Matches docs/design/v3 mockups.",
+ "color": {
+  "themes": [
+   {
+    "id": "light",
+    "name": "Light"
+   },
+   {
+    "id": "dark",
+    "name": "Dark"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "bg",
+    "value": {
+     "light": "#FAF8F4",
+     "dark": "#1D1C1A"
+    },
+    "usage": "Page background. Warm off white by day, warm charcoal at night. Never pure white or black."
+   },
+   {
+    "name": "surface",
+    "value": {
+     "light": "#FAF8F4",
+     "dark": "#1D1C1A"
+    },
+    "usage": "Cards and tiles: the same as bg, so they read as outlined, never filled. Always with a 1px line border."
+   },
+   {
+    "name": "surface-raised",
+    "value": {
+     "light": "#FFFFFF",
+     "dark": "#2C2A26"
+    },
+    "usage": "Bottom bar, sheets and anything floating."
+   },
+   {
+    "name": "surface-sunken",
+    "value": {
+     "light": "#EEE8DF",
+     "dark": "#2C2925"
+    },
+    "usage": "Quiet wells and chips: location chip, phone only rows."
+   },
+   {
+    "name": "line",
+    "value": {
+     "light": "#DEDAD2",
+     "dark": "#3B3936"
+    },
+    "usage": "Card and tile borders, dividers between rows."
+   },
+   {
+    "name": "line-strong",
+    "value": {
+     "light": "#BDB7AC",
+     "dark": "#55524D"
+    },
+    "usage": "Border of the Important tile, an open tile, and outlined pills (Something's come up)."
+   },
+   {
+    "name": "line-focus",
+    "value": {
+     "light": "#D9B7C0",
+     "dark": "#6E4C56"
+    },
+    "usage": "Border of the tile where Focus is talking."
+   },
+   {
+    "name": "ink",
+    "value": {
+     "light": "#2F2C28",
+     "dark": "#F3F1EC"
+    },
+    "usage": "Main text."
+   },
+   {
+    "name": "ink-muted",
+    "value": {
+     "light": "#6B645A",
+     "dark": "#A9A59D"
+    },
+    "usage": "Secondary text, times, section labels."
+   },
+   {
+    "name": "primary",
+    "value": {
+     "light": "#94566A",
+     "dark": "#E0A9B8"
+    },
+    "usage": "Dusty rose, used ONLY for: the mic button, the one main button per screen (Start), the active tab, Focus's avatar."
+   },
+   {
+    "name": "on-primary",
+    "value": {
+     "light": "#FFFFFF",
+     "dark": "#2E1520"
+    },
+    "usage": "Text and icons on primary."
+   },
+   {
+    "name": "primary-soft",
+    "value": {
+     "light": "#F3E3E4",
+     "dark": "#3A2A2E"
+    },
+    "usage": "Background of Focus's speech bubble questions only."
+   },
+   {
+    "name": "primary-strong",
+    "value": {
+     "light": "#5E3A40",
+     "dark": "#F2D6DC"
+    },
+    "usage": "Text and buttons inside Focus's speech bubble."
+   },
+   {
+    "name": "nudge-soft",
+    "value": {
+     "light": "#F5EDD8",
+     "dark": "#38301F"
+    },
+    "usage": "Gentle nudges."
+   },
+   {
+    "name": "nudge-ink",
+    "value": {
+     "light": "#6B5320",
+     "dark": "#E3CC93"
+    },
+    "usage": "Text on nudge-soft."
+   },
+   {
+    "name": "caution",
+    "value": {
+     "light": "#8F4636",
+     "dark": "#E8A68C"
+    },
+    "usage": "Caution icons and the text of the one line alert strip (Location is off \u00b7 Fix)."
+   },
+   {
+    "name": "caution-soft",
+    "value": {
+     "light": "#F6E4DA",
+     "dark": "#3A271F"
+    },
+    "usage": "Background of a slim alert strip, if one is filled."
+   },
+   {
+    "name": "caution-ink",
+    "value": {
+     "light": "#7A3A22",
+     "dark": "#F0C4B0"
+    },
+    "usage": "Text on caution-soft."
+   },
+   {
+    "name": "private",
+    "value": {
+     "light": "#EEE8DF",
+     "dark": "#2C2925"
+    },
+    "usage": "Phone only rows (Money, Just for me): sunken with a lock icon, not a dark block."
+   },
+   {
+    "name": "on-private",
+    "value": {
+     "light": "#2F2C28",
+     "dark": "#F3F1EC"
+    },
+    "usage": "Text on private."
+   },
+   {
+    "name": "space-rose",
+    "value": {
+     "light": "#F3E3E4",
+     "dark": "#3B2A2E"
+    },
+    "usage": "Pastel rose: space icon circle and chip background."
+   },
+   {
+    "name": "space-rose-ink",
+    "value": {
+     "light": "#8A4E62",
+     "dark": "#EBB9C4"
+    },
+    "usage": "Icon, chip text and list dot for a rose space."
+   },
+   {
+    "name": "space-sage",
+    "value": {
+     "light": "#E3EADF",
+     "dark": "#29342B"
+    },
+    "usage": "Pastel sage: space icon circle and chip background."
+   },
+   {
+    "name": "space-sage-ink",
+    "value": {
+     "light": "#4E6853",
+     "dark": "#B5CDB5"
+    },
+    "usage": "Icon, chip text and list dot for a sage space."
+   },
+   {
+    "name": "space-sky",
+    "value": {
+     "light": "#E2ECF3",
+     "dark": "#243240"
+    },
+    "usage": "Pastel sky: space icon circle and chip background."
+   },
+   {
+    "name": "space-sky-ink",
+    "value": {
+     "light": "#436A86",
+     "dark": "#A9C8DE"
+    },
+    "usage": "Icon, chip text and list dot for a sky space."
+   },
+   {
+    "name": "space-butter",
+    "value": {
+     "light": "#F5EDD8",
+     "dark": "#38301F"
+    },
+    "usage": "Pastel butter: space icon circle and chip background."
+   },
+   {
+    "name": "space-butter-ink",
+    "value": {
+     "light": "#7A6026",
+     "dark": "#E3CC93"
+    },
+    "usage": "Icon, chip text and list dot for a butter space."
+   },
+   {
+    "name": "space-lilac",
+    "value": {
+     "light": "#EAE6F3",
+     "dark": "#2D2A3D"
+    },
+    "usage": "Pastel lilac: space icon circle and chip background."
+   },
+   {
+    "name": "space-lilac-ink",
+    "value": {
+     "light": "#6A6199",
+     "dark": "#C4BCE8"
+    },
+    "usage": "Icon, chip text and list dot for a lilac space."
+   },
+   {
+    "name": "space-peach",
+    "value": {
+     "light": "#F8E5DA",
+     "dark": "#3B2B22"
+    },
+    "usage": "Pastel peach: space icon circle and chip background."
+   },
+   {
+    "name": "space-peach-ink",
+    "value": {
+     "light": "#965A3C",
+     "dark": "#EDC0A4"
+    },
+    "usage": "Icon, chip text and list dot for a peach space."
+   },
+   {
+    "name": "space-mint",
+    "value": {
+     "light": "#DFF0EC",
+     "dark": "#213430"
+    },
+    "usage": "Pastel mint: space icon circle and chip background."
+   },
+   {
+    "name": "space-mint-ink",
+    "value": {
+     "light": "#3A6C60",
+     "dark": "#A6D6CB"
+    },
+    "usage": "Icon, chip text and list dot for a mint space."
+   },
+   {
+    "name": "space-sand",
+    "value": {
+     "light": "#EEE8DF",
+     "dark": "#302D28"
+    },
+    "usage": "Pastel sand: space icon circle and chip background."
+   },
+   {
+    "name": "space-sand-ink",
+    "value": {
+     "light": "#6B645A",
+     "dark": "#CFC6B8"
+    },
+    "usage": "Icon, chip text and list dot for a sand space."
+   }
+  ]
+ },
+ "type": {
+  "families": {
+   "display": "\"Lexend\", system-ui, sans-serif",
+   "body": "\"Atkinson Hyperlegible Next\", \"Atkinson Hyperlegible\", system-ui, sans-serif"
+  },
+  "groups": [
+   {
+    "name": "Display",
+    "family": "display",
+    "styles": [
+     {
+      "name": "wall-clock",
+      "fontSize": "88px",
+      "lineHeight": "92px",
+      "fontWeight": 500
+     },
+     {
+      "name": "display",
+      "fontSize": "44px",
+      "lineHeight": "48px",
+      "fontWeight": 500
+     },
+     {
+      "name": "title",
+      "fontSize": "28px",
+      "lineHeight": "34px",
+      "fontWeight": 500
+     },
+     {
+      "name": "heading",
+      "fontSize": "18px",
+      "lineHeight": "24px",
+      "fontWeight": 500
+     },
+     {
+      "name": "phone-clock",
+      "fontSize": "44px",
+      "lineHeight": "48px",
+      "fontWeight": 500
+     }
+    ]
+   },
+   {
+    "name": "Text",
+    "family": "body",
+    "styles": [
+     {
+      "name": "wall-body",
+      "fontSize": "22px",
+      "lineHeight": "30px",
+      "fontWeight": 500
+     },
+     {
+      "name": "body",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": 400
+     },
+     {
+      "name": "body-strong",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": 500
+     },
+     {
+      "name": "label",
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "fontWeight": 500
+     },
+     {
+      "name": "caption",
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "fontWeight": 500
+     }
+    ]
+   }
+  ]
+ },
+ "spacing": {
+  "tokens": [
+   {
+    "name": "space-1",
+    "value": "4px"
+   },
+   {
+    "name": "space-2",
+    "value": "8px"
+   },
+   {
+    "name": "space-3",
+    "value": "12px"
+   },
+   {
+    "name": "space-4",
+    "value": "16px"
+   },
+   {
+    "name": "space-5",
+    "value": "20px"
+   },
+   {
+    "name": "space-6",
+    "value": "24px"
+   },
+   {
+    "name": "space-8",
+    "value": "32px"
+   }
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "radius-sm",
+    "value": "12px",
+    "usage": "Buttons and small wells."
+   },
+   {
+    "name": "radius-md",
+    "value": "18px",
+    "usage": "Today tiles, small cards and rows on the phone."
+   },
+   {
+    "name": "radius-tile",
+    "value": "20px",
+    "usage": "Space tiles on phone and tablet."
+   },
+   {
+    "name": "radius-lg",
+    "value": "24px",
+    "usage": "Hero cards on the phone, all cards on tablets."
+   },
+   {
+    "name": "radius-pill",
+    "value": "999px",
+    "usage": "Chips, badges, pills and the mic button."
+   }
+  ]
+ }
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wind down check-in, dark (tap tick or cross)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&amp;family=Lexend:wght@400;500&amp;display=swap">
+<style>body{margin:0}button{cursor:pointer}</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#1D1C1A;color:#F3F1EC;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:16px;line-height:24px;display:flex;flex-direction:column;overflow:hidden">
+<header style="padding:16px 20px 8px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:8px">
+<button aria-label="Back" style="width:40px;height:40px;margin-left:-10px;border:none;background:transparent;color:#F3F1EC;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<div style="flex:1"><p style="margin:0;font-family:Lexend,system-ui,sans-serif;font-size:24px;line-height:30px;font-weight:500">Wind down</p><p style="margin:0;font-size:13px;line-height:18px;color:#A9A59D">Thu 3 Dec · 21:40</p></div>
+</div>
+<div style="display:flex;justify-content:space-between"><div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:40px"><span style="font-size:12px;line-height:16px;color:#A9A59D;font-weight:400">Fri</span><span style="width:30px;height:30px;border-radius:999px;background:#29342B;color:#B5CDB5;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:40px"><span style="font-size:12px;line-height:16px;color:#A9A59D;font-weight:400">Sat</span><span style="width:30px;height:30px;border-radius:999px;background:#29342B;color:#B5CDB5;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:40px"><span style="font-size:12px;line-height:16px;color:#A9A59D;font-weight:400">Sun</span><span style="width:30px;height:30px;border-radius:999px;background:#29342B;color:#B5CDB5;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:40px"><span style="font-size:12px;line-height:16px;color:#A9A59D;font-weight:400">Mon</span><span style="width:30px;height:30px;border-radius:999px;box-sizing:border-box;border:2px solid #B5CDB5;border-right-color:#3B3936;border-bottom-color:#3B3936"></span></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:40px"><span style="font-size:12px;line-height:16px;color:#A9A59D;font-weight:400">Tue</span><span style="width:30px;height:30px;border-radius:999px;box-sizing:border-box;border:1.5px solid #3B3936"></span></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:40px"><span style="font-size:12px;line-height:16px;color:#A9A59D;font-weight:400">Wed</span><span style="width:30px;height:30px;border-radius:999px;background:#29342B;color:#B5CDB5;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:40px"><span style="font-size:12px;line-height:16px;color:#F3F1EC;font-weight:500">Thu</span><span style="{{todayRing}}">{{todayIn}}</span></div></div>
+</header>
+<main style="flex:1;overflow-y:auto;padding:6px 20px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:4px">
+<span style="width:28px;height:28px;border-radius:999px;background:#E0A9B8;flex-shrink:0;margin-top:2px"></span>
+<div style="background:#3A2A2E;color:#F2D6DC;border-radius:4px 18px 18px 18px;padding:10px 14px;font-size:15px;line-height:22px">Got it: living room done, Sav's tea sorted. Five quick ones from today.</div>
+</div>
+<p style="margin:6px 0 0;font-size:13px;line-height:18px;color:#A9A59D">From today</p>
+<div style="border:1px solid {{kitchen.border}};border-radius:18px;padding:12px 12px 12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:10px;height:10px;border-radius:999px;background:#EBB9C4;flex-shrink:0"></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font-size:16px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kitchen reset done?</p><p style="margin:0;font-size:13px;line-height:18px;color:#A9A59D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Home · after Sav's asleep</p></div>
+<button aria-label="No" aria-pressed="{{kitchen.isNo}}" onClick="{{kitchen.no}}" style="{{kitchen.noStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button aria-label="Yes" aria-pressed="{{kitchen.isYes}}" onClick="{{kitchen.yes}}" style="{{kitchen.yesStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+</div>
+<sc-if value="{{kitchen.answered}}"><p style="margin:0 0 0 22px;font-size:13px;line-height:18px;color:#A9A59D">{{kitchen.reply}}</p></sc-if>
+</div><div style="border:1px solid {{gym.border}};border-radius:18px;padding:12px 12px 12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:10px;height:10px;border-radius:999px;background:#CFC6B8;flex-shrink:0"></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font-size:16px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Gym today?</p><p style="margin:0;font-size:13px;line-height:18px;color:#A9A59D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Skipped Mon and Tue</p></div>
+<button aria-label="No" aria-pressed="{{gym.isNo}}" onClick="{{gym.no}}" style="{{gym.noStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button aria-label="Yes" aria-pressed="{{gym.isYes}}" onClick="{{gym.yes}}" style="{{gym.yesStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+</div>
+<sc-if value="{{gym.answered}}"><p style="margin:0 0 0 22px;font-size:13px;line-height:18px;color:#A9A59D">{{gym.reply}}</p></sc-if>
+</div><div style="border:1px solid {{drop.border}};border-radius:18px;padding:12px 12px 12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:10px;height:10px;border-radius:999px;background:#A9C8DE;flex-shrink:0"></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font-size:16px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Nursery drop off on time?</p><p style="margin:0;font-size:13px;line-height:18px;color:#A9A59D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Logged 08:22, planned 08:15</p></div>
+<button aria-label="No" aria-pressed="{{drop.isNo}}" onClick="{{drop.no}}" style="{{drop.noStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button aria-label="Yes" aria-pressed="{{drop.isYes}}" onClick="{{drop.yes}}" style="{{drop.yesStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+</div>
+<sc-if value="{{drop.answered}}"><p style="margin:0 0 0 22px;font-size:13px;line-height:18px;color:#A9A59D">{{drop.reply}}</p></sc-if>
+</div><div style="border:1px solid {{bags.border}};border-radius:18px;padding:12px 12px 12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:10px;height:10px;border-radius:999px;background:#B5CDB5;flex-shrink:0"></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font-size:16px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Got the bin bags?</p><p style="margin:0;font-size:13px;line-height:18px;color:#A9A59D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">On your list since Monday</p></div>
+<button aria-label="No" aria-pressed="{{bags.isNo}}" onClick="{{bags.no}}" style="{{bags.noStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button aria-label="Yes" aria-pressed="{{bags.isYes}}" onClick="{{bags.yes}}" style="{{bags.yesStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+</div>
+<sc-if value="{{bags.answered}}"><p style="margin:0 0 0 22px;font-size:13px;line-height:18px;color:#A9A59D">{{bags.reply}}</p></sc-if>
+</div><div style="border:1px solid {{nhs.border}};border-radius:18px;padding:12px 12px 12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:10px;height:10px;border-radius:999px;background:#E3CC93;flex-shrink:0"></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font-size:16px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Started the NHS England application?</p><p style="margin:0;font-size:13px;line-height:18px;color:#A9A59D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Due Fri 14:00</p></div>
+<button aria-label="No" aria-pressed="{{nhs.isNo}}" onClick="{{nhs.no}}" style="{{nhs.noStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button aria-label="Yes" aria-pressed="{{nhs.isYes}}" onClick="{{nhs.yes}}" style="{{nhs.yesStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+</div>
+<sc-if value="{{nhs.answered}}"><p style="margin:0 0 0 22px;font-size:13px;line-height:18px;color:#A9A59D">{{nhs.reply}}</p></sc-if>
+</div>
+<button style="margin-top:2px;border:1px dashed #55524D;border-radius:18px;background:transparent;color:#F3F1EC;font:inherit;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left">
+<span style="width:36px;height:36px;border-radius:999px;border:1px solid #55524D;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+<span style="display:flex;flex-direction:column"><span style="font-size:16px;line-height:22px">Oh, I forgot…</span><span style="font-size:13px;line-height:18px;color:#A9A59D">Anything else from today</span></span>
+</button>
+</main>
+<footer style="padding:10px 20px 22px;border-top:1px solid #3B3936;display:flex;flex-direction:column;gap:8px">
+<p style="margin:0;font-size:13px;line-height:18px;color:#A9A59D;text-align:center">{{count}} of 5 answered · the rest can wait</p>
+<button style="height:52px;border-radius:999px;border:none;background:#E0A9B8;color:#2E1520;font:inherit;font-weight:500;font-size:16px">Save check-in</button>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { a: { kitchen: 'yes', gym: 'no' } }; }
+renderVals() {
+var self = this, P = {"bg": "#1D1C1A", "line": "#3B3936", "strong": "#55524D", "focusline": "#6E4C56", "ink": "#F3F1EC", "muted": "#A9A59D", "primary": "#E0A9B8", "onp": "#2E1520", "psoft": "#3A2A2E", "pstrong": "#F2D6DC", "sunken": "#2C2925", "sage": "#29342B", "sageink": "#B5CDB5", "rose": "#EBB9C4", "sky": "#A9C8DE", "sage2": "#B5CDB5", "butter": "#E3CC93", "sand": "#CFC6B8"}, R = {"kitchen": {"yes": "Nice. That's tomorrow morning sorted.", "no": "Parked for tomorrow. Nothing marked missed."}, "gym": {"yes": "Well done. That breaks the run.", "no": "That's three in a row. I'll ask what's getting in the way, after you save."}, "drop": {"yes": "Good. Same time tomorrow.", "no": "Noted. If it keeps happening I'll ask before moving your get ready time."}, "bags": {"yes": "Ticked off Shopping.", "no": "Still on the list. It'll show when you get to the shop."}, "nhs": {"yes": "Great. I'll keep tomorrow's plan light around it.", "no": "I'll put it first in tomorrow's plan."}};
+var out = {}, n = 0;
+var btn = function (on, kind) {
+  var base = 'width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;';
+  if (!on) return base + 'border:1px solid ' + P.line + ';background:transparent;color:' + P.muted;
+  if (kind === 'yes') return base + 'border:1px solid ' + P.sageink + ';background:' + P.sage + ';color:' + P.sageink;
+  return base + 'border:1px solid ' + P.ink + ';background:' + P.sunken + ';color:' + P.ink;
+};
+Object.keys(R).forEach(function (k) {
+  var v = self.state.a[k];
+  if (v) n++;
+  var set = function (val) { return function () { var a = Object.assign({}, self.state.a); a[k] = a[k] === val ? undefined : val; self.setState({ a: a }); }; };
+  out[k] = { isYes: v === 'yes', isNo: v === 'no', answered: !!v, reply: v ? R[k][v] : '', yes: set('yes'), no: set('no'),
+    yesStyle: btn(v === 'yes', 'yes'), noStyle: btn(v === 'no', 'no'), border: v ? P.line : P.strong };
+});
+out.count = n;
+var all = n === 5;
+out.todayRing = 'width:30px;height:30px;border-radius:999px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;' + (all ? 'background:' + P.sage + ';color:' + P.sageink : 'border:2px dashed ' + P.strong + ';color:' + P.muted + ';font-size:11px');
+out.todayIn = all ? '✓' : n + '/5';
+return out;
+}
+}
+</script>
+</body>
+</html>

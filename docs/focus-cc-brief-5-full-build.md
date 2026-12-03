@@ -11,7 +11,7 @@ Paste this into Claude Code in the Focus folder. It pulls every open brief into 
 ## Stage 0: Safe start
 
 1. Report where things stand: current branch, what's on `wip-1b-brief4` that isn't on `main`, the OTA update group live on `preview`, and the build installed on her phone (runtime version). On 29 Nov a new APK failed with "App not installed". Find out whether that was a signing or version code clash, and make sure her phone is on the latest runtime **without uninstalling** (uninstalling wipes the phone only data).
-2. Put the new design files in the repo: `docs/design/v3/` (Today v3 light and dark, Spaces D light and dark, Tablet Dash D light and dark, Tonight's dinner, `focus-tokens-v2.json`). Replace `docs/design/focus-tokens.json` with `focus-tokens-v2.json`.
+2. Put the new design files in the repo: `docs/design/v3/` (Today v3 light and dark, Spaces D light and dark, Tablet Dash D light and dark, Tonight's dinner, `focus-tokens-v3.json`). Replace `docs/design/focus-tokens.json` with `focus-tokens-v3.json`. (Corrected 2 Dec: the v2 file first sent was the old rose palette; delete it.)
 3. Add a **location trace** to the dev report (phone only): every fence event and background fix with time, accuracy, which place it matched (or none), and, when Focus didn't act, **why** (no place of that type, list empty, change not held long enough, accuracy too poor, tracking not running, notifications blocked, away mode). Stage 1 needs this to prove the fix.
 
 ---
@@ -45,7 +45,7 @@ Brief 1b decisions still stand: no shopping list on leaving home, live traffic l
 
 ## Stage 2: The new look, every screen
 
-Build to the mockups in `docs/design/v3/`, light and dark, phone and tablet. Read each `.dc.html` for layout, order and wording. Tokens from `focus-tokens-v2.json` only (palette D: warm neutral base, a pastel per space, dusty rose used rarely). Lexend for headings and clocks, Atkinson Hyperlegible Next for everything else, weights 400 and 500 only.
+Build to the mockups in `docs/design/v3/`, light and dark, phone and tablet. Read each `.dc.html` for layout, order and wording. Tokens from `focus-tokens-v3.json` only (palette D: warm neutral base, a pastel per space, dusty rose used rarely). Lexend for headings and clocks, Atkinson Hyperlegible Next for everything else, weights 400 and 500 only.
 
 **Look rules (her feedback, 26 Nov):**
 - **Outlined cards, no fill.** Cards and tiles are a 1px `line` border on the background, like the Claude app. No filled colour blocks anywhere.
